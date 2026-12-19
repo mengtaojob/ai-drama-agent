@@ -5,6 +5,7 @@ import { writeFileSync, copyFileSync } from "node:fs";
 import { sound } from "./audio.ts";
 import { timeline } from "./projects.ts";
 import { type Project, current, slot } from "./ai-assets.ts";
+import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { vtt } from "./plan.ts";
 
 // All paths used by the filter graph are controlled, relative to the job folder.
@@ -93,6 +94,45 @@ export function assemble(p: Project, dir: string) {
   );
   sound(plan, dir);
   writeFileSync(dir + "/captions.vtt", vtt(plan).replace(/[{}\\]/g, ""));
+  if (
+    !GlobalFonts.registerFromPath(
+      "/System/Library/Fonts/STHeiti Medium.ttc",
+      "M3Han",
+    )
+  )
+    throw Error("未找到本地中文字体");
+  const layers: string[] = [],
+    inputs: string[] = [];
+  for (const shot of plan.shots) {
+    const l = shot.line;
+    if (!l) continue;
+    const png = createCanvas(720, 96),
+      c = png.getContext("2d");
+    c.font = "bold 39px M3Han";
+    c.textAlign = "center";
+    c.lineJoin = "round";
+    c.lineWidth = 6;
+    c.strokeStyle = "#101424df";
+    c.fillStyle = "#fff";
+    c.strokeText(l.text, 360, 60, 648);
+    c.fillText(l.text, 360, 60, 648);
+    const n = layers.length;
+    const name = "caption-" + n + ".png";
+    writeFileSync(dir + "/" + name, png.toBuffer("image/png"));
+    inputs.push("-i", name);
+    layers.push(
+      (n ? "[v" + n + "]" : "[0:v]") +
+        "[" +
+        (n + 2) +
+        ":v]overlay=0:1072:enable='between(n," +
+        l.at +
+        "," +
+        (l.until - 1) +
+        ")'[v" +
+        (n + 1) +
+        "]",
+    );
+  }
   execFileSync(
     ff.path,
     [
@@ -113,8 +153,17 @@ export function assemble(p: Project, dir: string) {
       "1",
       "-i",
       "mix.pcm",
-      "-vf",
-      "subtitles=captions.vtt:force_style='FontName=PingFang SC,FontSize=11,MarginV=24,Outline=1,Shadow=0'",
+      ...inputs,
+      ...(layers.length
+        ? [
+            "-filter_complex",
+            layers.join(";"),
+            "-map",
+            "[v" + layers.length + "]",
+            "-map",
+            "1:a",
+          ]
+        : []),
       "-c:v",
       "libx264",
       "-preset",

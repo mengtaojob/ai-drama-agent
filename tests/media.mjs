@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import ff from "@ffmpeg-installer/ffmpeg";
 import { createCanvas } from "@napi-rs/canvas";
 import {
   writeFileSync,
@@ -42,6 +44,27 @@ try {
     );
   }
   assemble(p, dir);
+  const bright = (t) =>
+    execFileSync(ff.path, [
+      "-v",
+      "error",
+      "-ss",
+      String(t),
+      "-i",
+      dir + "/episode.mp4",
+      "-frames:v",
+      "1",
+      "-vf",
+      "crop=720:96:0:1072",
+      "-pix_fmt",
+      "gray",
+      "-f",
+      "rawvideo",
+      "-",
+    ]).filter((x) => x > 195).length;
+  assert(bright(0.1) < 50);
+  assert(bright(2) > 500);
+  assert(bright(5.9) < 50);
   console.log("PASS 6s/144 frames and 30s/720 frames with audio");
 } finally {
   rmSync(dir, { recursive: true, force: true });
