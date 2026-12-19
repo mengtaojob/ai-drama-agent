@@ -1,0 +1,54 @@
+"""Temporal diffusion; every source frame comes from the motion UNet."""
+from image import check_image, rng
+import torch
+import numpy as np
+from PIL import Image
+from diffusers import (AnimateDiffPipeline, AnimateDiffVideoToVideoPipeline,
+                       EulerDiscreteScheduler, MotionAdapter)
+from safetensors.torch import load_file
+from weights import ROOT, MOTION, FILES
+
+def load_motion(base, conditioned):
+    path = ROOT/'motion'/FILES[MOTION][1][0]
+    adapter = MotionAdapter().half()
+    adapter.load_state_dict(load_file(path), strict=True)
+    scheduler = EulerDiscreteScheduler.from_config(
+        base.scheduler.config, timestep_spacing='trailing', beta_schedule='linear')
+    cls = AnimateDiffVideoToVideoPipeline if conditioned else AnimateDiffPipeline
+    pipe = cls(vae=base.vae, tokenizer=base.tokenizer, text_encoder=base.text_encoder,
+               unet=base.unet, motion_adapter=adapter, scheduler=scheduler)
+    pipe.vae.enable_slicing()
+    return pipe.to('mps',torch.float16)
+
+def measure(images):
+    pixels = np.stack([np.asarray(im.convert('L'),dtype=np.float32) for im in images])
+    delta = np.abs(np.diff(pixels,axis=0)).mean(axis=(1,2))
+    if not np.isfinite(delta).all() or np.median(delta)<0.45:
+        raise ValueError('时序模型输出近乎静止，未发布。请换种子或使用文生视频。')
+    return {'frames':len(images),'meanChange':round(float(delta.mean()),3),
+            'medianChange':round(float(np.median(delta)),3)}
+
+@torch.inference_mode()
+def video(pipe, prompt, seed, out, reference=None):
+    count, width, height = 24, 288, 512
+    if reference:
+        # A constant source is the conditioning input, never the exported sequence.
+        image=Image.open(reference).convert('RGB').resize((width,height))
+        args=dict(video=[image]*count, strength=0.8, enforce_inference_steps=True)
+    else:
+        args=dict(num_frames=count)
+    frames=pipe(prompt=prompt, generator=rng(seed), guidance_scale=1.,
+                num_inference_steps=4, decode_chunk_size=2,
+                width=width,height=height,**args).frames[0]
+    if len(frames)!=count:
+        raise ValueError('时序帧数不完整')
+    for frame in frames:
+        check_image(frame)
+    metrics=measure(frames)
+    for i,frame in enumerate(frames):
+        frame.save(out/f'{i:03}.png')
+    sheet=Image.new('RGB',(width*4,height))
+    for i in range(4):
+        sheet.paste(frames[i*7],(width*i,0))
+    sheet.save(out/'sequence.png')
+    return metrics
