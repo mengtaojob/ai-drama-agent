@@ -109,6 +109,7 @@ $("#export").onclick = async () => {
   try {
     await save();
     const p = state.p;
+    const { episode } = await api(url() + "/ai");
     const link = (address, file, text, glyph) =>
       '<a class="entry" href="' +
       url() +
@@ -122,9 +123,23 @@ $("#export").onclick = async () => {
       "</a>";
     modal(
       "导出作品",
-      (p.ready
-        ? link("/video/" + p.revision, ".mp4", "预览视频 · MP4", "film")
-        : "<p>当前版本尚未渲染，生成视频预览后即可下载。</p>") +
+      (episode
+        ? link(
+            "/ai/file/episode/episode.mp4?v=" + episode,
+            "-AI.mp4",
+            "AI 成片 · MP4",
+            "sparkles",
+          ) +
+          link(
+            "/ai/file/episode/manifest.json?v=" + episode,
+            "-manifest.json",
+            "AI 生成记录 · JSON",
+            "file-json",
+          )
+        : "") +
+        (p.ready
+          ? link("/video/" + p.revision, ".mp4", "预览视频 · MP4", "film")
+          : "<p>当前版本尚未生成二维分镜预览。</p>") +
         link("/script", ".md", "完整剧本 · Markdown", "scroll-text") +
         link("/plan", ".json", "分镜计划 · JSON", "file-json"),
     );
@@ -152,4 +167,4 @@ $("#clip").onclick = () => {
     );
   });
 };
-$("dialog").addEventListener("close", () => $(".solo")?.pause());
+$("dialog").addEventListener("close", () => $("dialog video")?.pause());
