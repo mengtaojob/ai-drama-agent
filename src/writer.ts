@@ -144,3 +144,31 @@ export async function reviseShot(draft: Story, index: number, note: string) {
   }
   throw Error("本地模型未生成有效的新镜头，请调整修改意见后重试");
 }
+
+/** Convert one saved Chinese shot to a short, editable CLIP prompt. */
+export async function visualPrompt(draft: Story, index: number) {
+  const { hero, scene, shots } = storySchema.parse(draft);
+  const shot = shots[z.number().int().min(0).max(4).parse(index)];
+  const info = await local("show", { model });
+  if (info.remote_host || info.remote_model || !info.details?.parameter_size)
+    throw Error("需要本地安装的 " + model);
+  const response = await local("chat", {
+    model,
+    stream: false,
+    think: false,
+    messages: [
+      {
+        role: "system",
+        content:
+          "Write one English visual prompt for an original movie shot in under 45 words. First name the visible subject by species, physical traits and colors (no proper names), then the physical action, setting, lighting and camera motion. Emphasize visible motion. No subtitles or labels. Output just the prompt.",
+      },
+      { role: "user", content: JSON.stringify({ hero, scene, shot }) },
+    ],
+    options: { temperature: 0.2, num_predict: 150, num_ctx: 2048 },
+  });
+  const translated = String(response.message.content)
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!/[a-z]{3}/i.test(translated)) throw Error("请手动输入英文画面提示词");
+  return translated.slice(0, 450);
+}
