@@ -101,7 +101,8 @@ document.addEventListener("changed", () => {
 });
 refresh.onclick = () =>
   task("正在本地配音、渲染和检查视频…", async () => {
-    state.p = await api(url() + "/render", { revision: state.p.revision });
+    await api(url() + "/render", { revision: state.p.revision });
+    state.p.ready = true;
     show();
   });
 $("#export").onclick = async () => {

@@ -150,7 +150,7 @@ export function inspect() {
     ]) +
     "</div>" +
     field("角色台词 · 内心独白", "line", s.line, 2) +
-    x27<div class="pair triple">x27 +
+    '<div class="pair triple">' +
     field("环境音效", "sound", s.sound, [
       "风",
       "水滴",
