@@ -94,3 +94,53 @@ export async function writeStory(input: string): Promise<Story> {
   }
   throw Error("剧本生成失败");
 }
+
+// Limit inference to the selected beat. All other material stays read-only.
+export async function reviseShot(draft: Story, index: number, note: string) {
+  const story = storySchema.parse(draft);
+  z.number().int().min(0).max(4).parse(index);
+  z.string().max(300).parse(note);
+  const info = await local("show", { model });
+  if (info.remote_host || info.remote_model || !info.details?.parameter_size)
+    throw Error("需要本地安装的 " + model);
+  for (let n = 0; n < 2; n++) {
+    const response = await local("chat", {
+      model,
+      stream: false,
+      think: false,
+      format: z.toJSONSchema(shot),
+      messages: [
+        {
+          role: "system",
+          content:
+            "你是分镜导演。只重写指定的一个镜头，保持主角、场景、前后因果。必须改变动作和台词，按修改意见写。beat四字，action具体可拍不超24字，line是主角的中文内心独白6到11个汉字，icon是一个代表道具的emoji。仅返回单镜对象。",
+        },
+        {
+          role: "user",
+          content: JSON.stringify({
+            story,
+            目标镜头序号: index + 1,
+            修改意见: note,
+          }),
+        },
+      ],
+      options: {
+        num_ctx: 4096,
+        num_predict: 550,
+        temperature: 0.78,
+        seed: Math.floor(Math.random() * 1000000),
+      },
+    });
+    try {
+      const result = shot.parse(JSON.parse(response.message.content));
+      if (
+        result.action !== story.shots[index].action ||
+        result.line !== story.shots[index].line
+      )
+        return result;
+    } catch {
+      /* Retry a malformed response once. */
+    }
+  }
+  throw Error("本地模型未生成有效的新镜头，请调整修改意见后重试");
+}

@@ -2,9 +2,11 @@ import { block } from "./blocking.ts";
 import { validate } from "./plan.ts";
 import { idea, model, storySchema, type Story } from "./writer.ts";
 
-export function direct(input: string, draft: Story) {
+export function direct(input: string, draft: Story, edited = false) {
   const prompt = idea.parse(input);
-  const story = block(storySchema.parse(draft), prompt);
+  const story = edited
+    ? storySchema.parse(draft)
+    : block(storySchema.parse(draft), prompt);
   const { hero, scene, shots } = story;
   const plan = validate({
     schemaVersion: "drama.plan.v1",
