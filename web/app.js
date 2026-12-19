@@ -192,6 +192,6 @@ async function init() {
     ),
   );
 }
-Promise.all([import("./track.js"), import("./player.js")])
+Promise.all([import("./track.js"), import("./player.js"), import("./ai.js")])
   .then(init)
   .catch((e) => toast(e.message, true));
