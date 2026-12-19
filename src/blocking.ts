@@ -3,6 +3,8 @@ import type { Story } from "./writer.ts";
 export function block(input: Story) {
   const story = structuredClone(input),
     scene = story.scene;
+  if (story.hero.kind === "猫" && /橘|橙|姜黄/.test(story.hero.look))
+    story.hero.coat = "黄";
   const light = scene.detail.match(/深夜|夜晚|午夜|清晨|日落|黄昏|白天/)?.[0];
   if (light)
     scene.light =
@@ -21,7 +23,7 @@ export function block(input: Story) {
       [/流星|星光|抛星|星星/, "星星", "⭐"],
       [/绽放|盛开/, "花朵", "🌸"],
       [/枯萎/, "枯花", "🥀"],
-      [/浪花/, "浪花", "🌊"],
+      [/浪花|海浪|水波/, "浪花", "🌊"],
       [/滴水|水珠/, "水滴", "💧"],
       [/地图/, "地图", "🗺️"],
       [/信封|举信/, "信封", "✉️"],

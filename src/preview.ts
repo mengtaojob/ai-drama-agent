@@ -53,25 +53,39 @@ export function preview(plan: Plan) {
         "#fffac787",
       );
     oval(x, 914, 138 * size, 14, "#07102a88");
-    c.drawImage(
-      lead,
-      x - 200 * size,
-      915 - 411 * size - bounce,
-      400 * size,
-      450 * size,
-    );
+    const fall = /摔|打翻|跌倒|躺下/.test(s.action);
+    const jump = /猛扑|跃起|跳起/.test(s.action);
+    c.save();
+    c.translate(x, 915 - bounce - (jump ? 155 * sin(PI * k) : 0));
+    if (fall) c.rotate(-0.59 * k);
+    c.drawImage(lead, -200 * size, -411 * size, 400 * size, 450 * size);
+    c.restore();
+    const continuing =
+      i > 0 &&
+      s.motion === "飞起" &&
+      story.shots[i - 1].motion === "飞起" &&
+      story.shots[i - 1].prop === s.prop;
     const lift =
       s.motion === "举起"
         ? 235 * k
         : s.motion === "飞起"
-          ? 390 * k
+          ? continuing
+            ? 390 + 115 * k
+            : 390 * k
           : s.motion === "落下"
             ? 220 * (1 - k)
             : 0;
     const py = 762 - lift + 12 * sin(t * 9) - (close ? 65 : 0);
-    const px = 490 + 36 * sin(t * 4 + i);
+    const px = continuing
+      ? 490 + 36 * sin(i + 3) - 190 * k
+      : 490 + 36 * sin(t * 4 + i);
     const scale =
-      (close ? 167 : 97) * (s.motion === "飞起" ? 1 - k * 0.68 : 1) +
+      (close ? 167 : 97) *
+        (s.motion === "飞起"
+          ? continuing
+            ? 0.32 - 0.15 * k
+            : 1 - k * 0.68
+          : 1) +
       7 * sin(t * 8);
     const g = c.createRadialGradient(px, py, 0, px, py, scale * 1.28);
     g.addColorStop(0, "#ffefacbc");
