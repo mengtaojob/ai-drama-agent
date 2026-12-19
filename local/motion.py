@@ -19,7 +19,10 @@ def load_motion(base, conditioned):
     adapter = MotionAdapter().half()
     adapter.load_state_dict(load_file(path), strict=True)
     scheduler = EulerDiscreteScheduler.from_config(
-        base.scheduler.config, timestep_spacing="trailing", beta_schedule="linear"
+        base.scheduler.config,
+        timestep_spacing="trailing",
+        beta_schedule="linear",
+        use_karras_sigmas=False,
     )
     cls = AnimateDiffVideoToVideoPipeline if conditioned else AnimateDiffPipeline
     pipe = cls(
