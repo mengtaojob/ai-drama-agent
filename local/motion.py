@@ -55,7 +55,7 @@ def video(pipe, prompt, seed, out, reference=None):
     if reference:
         # A constant source is the conditioning input, never the exported sequence.
         image = Image.open(reference).convert("RGB").resize((width, height))
-        args = dict(video=[image] * count, strength=0.8, enforce_inference_steps=True)
+        args = dict(video=[image] * count, strength=0.66, enforce_inference_steps=True)
     else:
         args = dict(num_frames=count)
     frames = pipe(

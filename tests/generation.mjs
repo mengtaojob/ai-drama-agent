@@ -38,7 +38,10 @@ async function run(mode, index, prompt) {
     await save("episode/episode.mp4", "episode.mp4");
     await save("episode/manifest.json", "manifest.json");
   } else if (mode === "image") {
-    await save(index + "/keyframe.png", "keyframe.png");
+    await save(
+      index + "/keyframe.png",
+      index === 0 ? "keyframe.png" : "keyframe-" + index + ".png",
+    );
     console.log(data.shots[index].image);
   } else {
     const asset = data.shots[index].video;
@@ -50,13 +53,19 @@ async function run(mode, index, prompt) {
 }
 const shots = [
   "orange tabby kitten walking on the beach, a small glowing golden star on the wet sand, moonlight, ocean waves, cinematic, detailed fur",
-  "closeup of an orange kitten touching the sparkling wet sand with its paw, ripples in water, moonlight, cinematic",
-  "ocean waves splash towards an orange tabby kitten on a beach, starry night sky, cinematic footage",
-  "orange tabby cat jumps up against the starry sky on a beach, a bright golden shooting star rises, cinematic",
-  "orange kitten sitting on a beach, looking up at a shooting star across the night sky, moonlit waves, cinematic",
+  "a tiny golden starfish on wet sand beside orange kitten paws, gentle waves washing in, cinematic closeup, golden sparkling light",
+  "orange tabby kitten walking along the beach, splashing waves, soft evening light, cinematic, detailed fur",
+  "orange tabby kitten looking up at the sunset sky on the beach, sparkling lights rising up, cinematic, detailed fur",
+  "one brilliant golden shooting star flying over the ocean at night, luminous trail across the starry blue sky, glowing reflections in the waves, cinematic",
 ];
 for (const mode of process.argv.slice(2)) {
-  if (mode === "all") {
+  if (mode.startsWith("guided:")) {
+    for (const i of mode.slice(7).split(",").map(Number)) {
+      assert(Number.isInteger(i) && i >= 0 && i < 5);
+      await run("image", i, shots[i]);
+      await run("i2v", i, shots[i]);
+    }
+  } else if (mode === "all") {
     const status = await (await fetch(base)).json();
     for (const [i, s] of status.shots.entries())
       if (!s.video) await run("t2v", i, shots[i]);

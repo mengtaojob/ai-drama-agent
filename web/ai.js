@@ -127,7 +127,8 @@ async function show(error = "") {
  ${media("关键帧", img, "img", "等待生图", "PNG · 耗时 " + a.image?.seconds + " 秒")}
  ${media("动态镜头", clip, "video", "等待视频", "MP4 · 耗时 " + a.video?.seconds + " 秒")}
  </div>
- <p>AnimateDiff 每镜生成 24 个原始帧，插帧导出 6 秒静音视频。五镜齐备后合成全片，加入配音、环境音和字幕。</p>
+ <p>AnimateDiff 每镜生成 24 个原始帧，插帧导出 6 秒静音视频。批量制作优先生成关键帧，再逐镜图生视频。五镜齐备后合成全片，加入配音、环境音和字幕。</p>
+ ${a.video?.medianChange > 35 ? '<p class="aiError">相邻帧变化较大，请检查是否出现闪烁或角色漂移。可尝试先生成关键帧，再用图生视频。</p>' : ""}
  <div class="aiBottom"><b>视频 ${count} / 5</b><span class="spacer"></span>${film ? '<a href="' + film + '" download>下载全片</a><button type="button" id="watch">播放成片</button>' : ""}
  <button type="button" id="batch" class="primary">${count === 5 ? "合成 30 秒视频" : "补齐缺失镜头并合成"}</button></div></div>`,
   );
@@ -166,15 +167,33 @@ async function show(error = "") {
           film +
           '"></video>',
       );
+  let step = "准备开始…";
   $("#batch").onclick = () =>
-    job("正在串行制作缺失的镜头并合成全片…", async () => {
-      for (const [n, item] of info.shots.entries())
-        if (!item.video) {
-          selected = n;
-          await run(item.image ? "i2v" : "t2v", n);
-        }
-      await run("assemble", 0);
-    });
+    job(
+      () => step,
+      async () => {
+        for (const [n, item] of info.shots.entries())
+          if (!item.video) {
+            selected = n;
+            if (!item.image) {
+              step = "镜头 " + (n + 1) + "/5 · 生成关键帧";
+              await run("image", n);
+            } else if (!edit(n).prompt) {
+              localStorage.setItem(
+                storageKey(n),
+                JSON.stringify({
+                  prompt: item.image.prompt,
+                  seed: item.image.seed,
+                }),
+              );
+            }
+            step = "镜头 " + (n + 1) + "/5 · 时序扩散与插帧";
+            await run("i2v", n);
+          }
+        step = "混合配音、烧录字幕和检查成片";
+        await run("assemble", 0);
+      },
+    );
 }
 $("#ai").onclick = async () => {
   $("article video").pause();

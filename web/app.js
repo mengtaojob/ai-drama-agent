@@ -52,11 +52,12 @@ export async function task(message, fn) {
   dialog.close();
   state.busy = true;
   document.body.inert = true;
-  toast(message, true);
+  const label = () => (typeof message === "function" ? message() : message);
+  toast(label(), true);
   const started = Date.now();
   const ticker = setInterval(() => {
     $("#toast").textContent =
-      message + "　" + Math.floor((Date.now() - started) / 1000) + " 秒";
+      label() + "　" + Math.floor((Date.now() - started) / 1000) + " 秒";
   }, 1000);
   try {
     await save();
