@@ -137,7 +137,7 @@ export function inspect() {
   $("#number").textContent = "SHOT " + two(state.index + 1);
   $("#inspector").innerHTML =
     field("镜头标题", "beat", s.beat) +
-    field("画面描述", "action", s.action, 3) +
+    field("画面描述", "action", s.action, 2) +
     '<div class="pair">' +
     field("景别", "focus", s.focus, ["人物", "道具", "全景"]) +
     field("动作", "motion", s.motion, [
@@ -150,6 +150,7 @@ export function inspect() {
     ]) +
     "</div>" +
     field("角色台词 · 内心独白", "line", s.line, 2) +
+    x27<div class="pair triple">x27 +
     field("环境音效", "sound", s.sound, [
       "风",
       "水滴",
@@ -158,9 +159,8 @@ export function inspect() {
       "心跳",
       "静默",
     ]) +
-    '<div class="pair">' +
     field("道具", "prop", s.prop) +
-    field("道具图标", "icon", s.icon) +
+    field("图标", "icon", s.icon) +
     '</div><button class="wide lilac" id="rewrite">' +
     icon("sparkles") +
     "重新生成此镜头</button>";
