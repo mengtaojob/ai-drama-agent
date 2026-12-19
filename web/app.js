@@ -183,4 +183,5 @@ async function init() {
     ),
   );
 }
+await import("./editor.js");
 init().catch((e) => toast(e.message, true));
