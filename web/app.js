@@ -183,4 +183,6 @@ async function init() {
     ),
   );
 }
-import("./track.js").then(init).catch((e) => toast(e.message, true));
+Promise.all([import("./track.js"), import("./player.js")])
+  .then(init)
+  .catch((e) => toast(e.message, true));

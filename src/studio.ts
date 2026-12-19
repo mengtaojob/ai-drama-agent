@@ -67,6 +67,9 @@ app.post(path + "/revise", async (req, res) => {
   if (req.body.revision !== p.revision) throw Error("草稿已变更，请刷新");
   res.json(await reviseShot(p.story, req.body.index, req.body.note));
 });
+app.get(path + "/plan", (req, res) =>
+  res.json(timeline(load(z.string().parse(req.params.id)))),
+);
 app.get(path + "/script", (req, res) =>
   res
     .type("text/markdown")
