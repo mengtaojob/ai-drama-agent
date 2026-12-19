@@ -1,3 +1,4 @@
+import { ai } from "./ai-api.ts";
 import express, { type ErrorRequestHandler } from "express";
 import { resolve } from "node:path";
 import { z } from "zod";
@@ -54,6 +55,7 @@ app.post("/api/projects", async (req, res) => {
   res.json(view(save({ prompt, story: plan.bible.story })));
 });
 const path = "/api/projects/:id";
+app.use(path + "/ai", ai);
 app.get(path, (req, res) =>
   res.json(view(load(z.string().parse(req.params.id)))),
 );
