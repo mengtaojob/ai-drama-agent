@@ -68,7 +68,10 @@ async function run(mode, i) {
   return api(base() + "/run", request);
 }
 async function show(error = "") {
-  const info = await api(base());
+  const [info, status] = await Promise.all([
+    api(base()),
+    api(base() + "/health"),
+  ]);
   const i = selected,
     s = state.p.story.shots[i],
     a = info.shots[i],
@@ -112,6 +115,7 @@ async function show(error = "") {
     `<div id="aiPanel">
  <div class="aiTabs">${files}</div>
  ${error ? '<p class="aiError">' + esc(error) + "</p>" : ""}
+ <div class="modelHealth">${status.ready ? "Apple Metal　·　SD 1.5　+　AnimateDiff Lightning　已就绪" : status.image ? "SD 1.5 已就绪，视频模型待安装" : "模型或 MPS 尚未就绪 · 请运行 npm run models:setup 并检查 models:check"}</div>
  <div class="aiGrid">
  <div class="aiForm"><b>镜头 ${two(i + 1)} · ${esc(s.focus)}</b>
  <p>${esc(s.action)}</p>
@@ -120,8 +124,8 @@ async function show(error = "") {
  <p>相同提示词和种子用于复现构图。换种子可重试。</p>
  <button type="button" class="wide" data-mode="image">${icon("image")} 生成关键帧</button>
  <div class="pair"><button type="button" class="primary" data-mode="t2v">文生视频</button><button type="button" class="lilac" data-mode="i2v" ${img ? "" : "disabled"}>图生视频</button></div></div>
- ${media("关键帧", img, "img", "等待生图", a.image?.seconds + " 秒 · PNG")}
- ${media("动态镜头", clip, "video", "等待视频", a.video?.seconds + " 秒 · MP4")}
+ ${media("关键帧", img, "img", "等待生图", "PNG · 耗时 " + a.image?.seconds + " 秒")}
+ ${media("动态镜头", clip, "video", "等待视频", "MP4 · 耗时 " + a.video?.seconds + " 秒")}
  </div>
  <p>AnimateDiff 每镜生成 24 个原始帧，插帧导出 6 秒静音视频。五镜齐备后合成全片，加入配音、环境音和字幕。</p>
  <div class="aiBottom"><b>视频 ${count} / 5</b><span class="spacer"></span>${film ? '<a href="' + film + '" download>下载全片</a><button type="button" id="watch">播放成片</button>' : ""}
@@ -135,6 +139,10 @@ async function show(error = "") {
         await show();
       }),
   );
+  $("[data-mode=image]").disabled = !status.image;
+  $("[data-mode=t2v]").disabled = !status.ready;
+  $("[data-mode=i2v]").disabled = !status.ready || !img;
+  $("#batch").disabled = count !== 5 && !status.ready;
   $("#aiPrompt").oninput = $("#aiSeed").oninput = saveForm;
   $("#dice").onclick = () => {
     $("#aiSeed").value = Math.floor(Math.random() * 2147483647);

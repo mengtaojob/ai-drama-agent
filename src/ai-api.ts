@@ -15,6 +15,41 @@ import {
 } from "./ai-assets.ts";
 export const ai = Router({ mergeParams: true });
 let running = false;
+type Health = {
+  mps: boolean;
+  image: boolean;
+  ready: boolean;
+  missing: string[];
+};
+let probe: { time: number; pending: Promise<Health> } | undefined;
+async function health() {
+  if (!probe || Date.now() - probe.time > 30000) {
+    probe = {
+      time: Date.now(),
+      pending: new Promise<Health>((resolve) => {
+        execFile(
+          ".venv/bin/python",
+          ["local/check.py"],
+          { timeout: 20000 },
+          (_, stdout) => {
+            try {
+              resolve(JSON.parse(stdout));
+            } catch {
+              resolve({
+                mps: false,
+                image: false,
+                ready: false,
+                missing: ["runtime"],
+              });
+            }
+          },
+        );
+      }),
+    };
+  }
+  return probe.pending;
+}
+ai.get("/health", async (_, res) => res.json(await health()));
 const currentProject = (params: unknown) =>
   load(z.object({ id: z.uuid() }).parse(params).id);
 function overview(p: Project) {
@@ -59,6 +94,11 @@ ai.post("/run", async (req, res) => {
     ])
     .parse(req.body);
   if (p.revision !== spec.revision) throw Error("草稿已变化，请刷新");
+  if (spec.mode !== "assemble") {
+    const status = await health();
+    if (spec.mode === "image" ? !status.image : !status.ready)
+      throw Error("请先检查本地环境并完成模型安装：npm run models:setup");
+  }
   if (running) throw Error("本机正在执行另一个 AI 制作任务");
   if (spec.mode === "assemble" && overview(p).shots.some((s) => !s.video))
     throw Error("五镜视频未齐，无法合成");

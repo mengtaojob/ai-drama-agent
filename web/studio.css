@@ -836,3 +836,8 @@ dialog:has(#aiPanel) {
     display: none;
   }
 }
+.modelHealth {
+  color: var(--accent);
+  font-size: 12px;
+  margin: 0 0 12px;
+}

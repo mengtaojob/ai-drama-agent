@@ -18,8 +18,25 @@ def check():
                     if not f.keys():
                         missing.append(name)
     mps = torch.backends.mps.is_available()
+    image = mps and not any(
+        x.startswith(
+            (
+                "text_encoder/",
+                "unet/",
+                "vae/",
+                "tokenizer/",
+                "scheduler/",
+                "model_index",
+            )
+        )
+        for x in missing
+    )
     return dict(
-        mps=mps, torch=torch.__version__, missing=missing, ready=mps and not missing
+        image=image,
+        mps=mps,
+        torch=torch.__version__,
+        missing=missing,
+        ready=mps and not missing,
     )
 
 
