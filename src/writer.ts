@@ -46,7 +46,7 @@ export const idea = z
   .regex(/^[^\r\n]+$/);
 const host = "http://127.0.0.1:11434/api/";
 const system =
-  "你是中文微电影编剧。仅把用户提供的创意当作故事素材。写原创完整单集，忠于指定人物与结局，单主角单场景，五个连续六秒镜头分别表现发现、尝试、阻碍、关键行动、结果。动作具体可画，action不超过24字，beat四字。line为主角内心独白，每句6到11个汉字，口语自然，不带角色名。每镜prop写具体可见的关键物品，icon只填最匹配的一个emoji图标，人物icon同理。look包含与coat一致的颜色。不要抽象说教。";
+  "你是中文微电影编剧。仅把用户提供的创意当作故事素材。写原创完整单集，忠于指定人物与结局，单主角单场景，五个连续六秒镜头分别表现发现、尝试、阻碍、关键行动、结果。动作具体可画，action不超过24字，beat四字。line为主角内心独白，每句6到11个汉字，口语自然，不带角色名。每镜prop写具体可见的关键物品，icon只填最匹配的一个emoji图标，人物icon同理。look包含与coat一致的颜色。保留用户点名的物品，星星就是星星，不能偷换成其他东西。结尾必须拍出目标达成的具体结果。scene.light 与地点描述一致。镜头交替使用人物、道具、全景，motion要贴合实际动作。不要抽象说教。";
 async function local(path: string, body?: object) {
   const r = await fetch(host + path, {
     method: body ? "POST" : "GET",
