@@ -81,3 +81,10 @@ test("不同主角和场景对应不同参考图，镜头随时间运动", () =>
   const first = Buffer.from(a.frame(15).data());
   assert(!first.equals(a.frame(95).data()));
 });
+test("仅修正与指定目标冲突的反复代称，保留用户明确要求的宝石", () => {
+  const s = sample();
+  s.hero.goal = "送回星星";
+  for (const shot of s.shots) shot.action = "浪花托起宝石";
+  assert.equal(block(s, "把星星送回天空").shots[0].icon, "⭐");
+  assert.equal(block(s, "宝石变成星星").shots[0].action, "浪花托起宝石");
+});
