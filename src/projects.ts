@@ -13,7 +13,7 @@ import { z } from "zod";
 import { storySchema, idea } from "./writer.ts";
 import { direct } from "./director.ts";
 
-export const root = resolve("output/studio");
+export const root = resolve(process.env.STUDIO_ROOT || "output/studio");
 export const draft = z.object({ prompt: idea, story: storySchema });
 const record = draft.extend({
   id: z.uuid(),
