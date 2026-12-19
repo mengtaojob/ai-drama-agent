@@ -1,4 +1,40 @@
-# AI Drama Agent · M1
+# AI Drama Agent · M2
+
+在 macOS 上把一句中文创意制作成 30 秒动态分镜。编剧使用本机 Ollama，画面由 Canvas 绘制，朗读使用 macOS say，混音、编码和解码检查使用项目内的 FFmpeg 与 FFprobe。无需模型 API 密钥、无需 YD 平台。运行时只向 127.0.0.1:11434 请求本机模型，不自动拉取模型或切换至云端。
+
+## 一句话生成
+
+准备 Node.js 22+、macOS 中文声音、正在运行的 Ollama 和本地 qwen3.5:4b。新机器可先通过 ollama list 检查，缺失时手动运行 ollama pull qwen3.5:4b 下载权重。首次安装依赖与下载权重需要网络。已有依赖和模型时可直接运行创作命令。
+
+```sh
+npm ci
+npm run create -- '清晨，森林里的小机器人用最后一滴水救活了一株枯萎的花。'
+```
+
+终端打印本次 output/story-xxxxxx/episode.mp4 位置。每次新建目录，默认不上传生成物。模型响应可能不同。想先审剧本或对同一计划重新渲染，可分步执行。
+
+```sh
+npm run plan -- '黄昏，沙漠里的邮递员从一封旧信中找到了绿洲地图。'
+# 替换为上一条命令打印的目录
+npm run render -- output/story-xxxxxx/plan.json
+```
+
+重渲染直接使用计划中的故事和时间轴，不再调用模型。编辑时需注意 bible.story.shots 决定镜头动作和道具，顶层 shots 决定独白、字幕及时间。保持每镜 144 帧，共五镜。修改角色设定时同步更新引用信息。生成失败的剧本目录可以继续用于重渲染。
+
+| 阶段 | 实现与输出 |
+|---|---|
+| 编剧 | writer.ts 约束中文故事与五拍结构，非法格式重试一次。director.ts 和 blocking.ts 整理动作、状态与时间，导出 script.md、bible.json、plan.json |
+| 美术 | stage.ts 绘制 lead.png 和 stage.png，preview.ts 生成镜头动画和 shots.png 五镜预览 |
+| 声音 | audio.ts 按镜头安排独白、环境音、音效与配乐，超窗时有限度加速。captions.vtt 使用独白窗口 |
+| 交付 | render.ts 验证 720 帧 H.264、AAC、时长、非静音和完整解码，输出 qc.json 和 episode.mp4 |
+
+首版限定单主角、单场景，支持人、猫、机器人和符号化的其他主角。七类场景为森林、海边、城市、室内、太空、山谷和沙漠。人物造型与动作来自预设，细节由文字辅助，不能逐字还原服装、复杂表演或口型。模型可能出现情节偏差，动作及道具校正仅覆盖常见词。技术质检不会判定故事质量。输入优先使用简短中文，避免复杂多人对话。
+
+## 验证
+
+运行 npm run check 和 npm test 即可检查类型与离线回归测试。完整生成另需运行上面的 create 命令。连接失败时检查本机 Ollama，语音超窗时缩短顶层 shots 的 line.text 并重渲染。下文仅描述仍可独立运行的 M1 固定样例。
+
+## AI Drama Agent · M1
 
 独立的 macOS 本地测试片项目。分镜样例已经复制到仓库内，无需启动 YD、配置模型密钥或访问网络服务。仅首次装依赖需要 npm 下载。未接入平台，未来由 HTTP 适配器提供异步任务和查询接口。
 
