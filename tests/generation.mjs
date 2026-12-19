@@ -56,7 +56,7 @@ const shots = [
   "a tiny golden starfish on wet sand beside orange kitten paws, gentle waves washing in, cinematic closeup, golden sparkling light",
   "orange tabby kitten walking along the beach, splashing waves, soft evening light, cinematic, detailed fur",
   "orange tabby kitten looking up at the sunset sky on the beach, sparkling lights rising up, cinematic, detailed fur",
-  "one brilliant golden shooting star flying over the ocean at night, luminous trail across the starry blue sky, glowing reflections in the waves, cinematic",
+  "astrophotography, meteor shower over the dark ocean at midnight, luminous stars, Milky Way galaxy, long exposure photograph, deep blue sky, gentle waves",
 ];
 for (const mode of process.argv.slice(2)) {
   if (mode.startsWith("guided:")) {
