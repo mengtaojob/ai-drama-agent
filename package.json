@@ -4,9 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "render": "tsx src/render.ts",
+    "render": "tsx src/replay.ts",
     "test": "tsx --test src/*.test.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "create": "tsx src/compose.ts",
+    "plan": "tsx src/compose.ts"
   },
   "engines": {
     "node": ">=22"
