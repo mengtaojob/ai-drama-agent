@@ -18,7 +18,12 @@ import assert from "node:assert/strict";
 import { preview } from "./preview.ts";
 import { screenplay } from "./director.ts";
 import { storySchema } from "./writer.ts";
-export async function render(raw: string, dir: string) {
+export async function render(raw: string, dir: string, index?: number) {
+  if (index !== undefined)
+    assert(Number.isInteger(index) && index >= 0 && index < 5);
+  const start = (index ?? 0) * 144,
+    count = index === undefined ? 720 : 144,
+    seconds = count / 24;
   const p = validate(JSON.parse(raw));
   const art = p.bible.story ? preview(p) : null;
   const tmp = mkdtempSync(".work-");
@@ -68,7 +73,7 @@ export async function render(raw: string, dir: string) {
     );
     const end = once(child, "close");
     try {
-      for (let f = 0; f < 720; f++) {
+      for (let f = start; f < start + count; f++) {
         const frame = art ? art.frame(f) : draw(p, f);
         if ([72, 216, 350, 492, 648].includes(f))
           strip
@@ -104,9 +109,9 @@ export async function render(raw: string, dir: string) {
         a.codec_name,
         +a.sample_rate,
       ],
-      ["h264", 720, 1280, "yuv420p", "24/1", 720, "aac", 48000],
+      ["h264", 720, 1280, "yuv420p", "24/1", count, "aac", 48000],
     );
-    assert(+v.duration === 30 && Math.abs(+a.duration - 30) <= 0.1);
+    assert(+v.duration === seconds && Math.abs(+a.duration - seconds) <= 0.1);
     const pcm = execFileSync(
       ff.path,
       [
@@ -128,7 +133,7 @@ export async function render(raw: string, dir: string) {
       ],
       { maxBuffer: 4000000 },
     );
-    assert(pcm.length >= 48000 * 29.9 * 2);
+    assert(pcm.length >= 48000 * (seconds - 0.1) * 2);
     const samples = new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length / 2);
     const rms =
       Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length) /
@@ -152,9 +157,14 @@ export async function render(raw: string, dir: string) {
     writeFileSync(tmp + "/qc.json", JSON.stringify(result, null, 2));
   }
   try {
-    sound(p, tmp);
+    sound(p, tmp, index);
     await encode();
     check();
+    if (index !== undefined) {
+      mkdirSync(dir, { recursive: true });
+      renameSync(tmp + "/episode.mp4", dir + "/clip-" + index + ".mp4");
+      return;
+    }
     writeFileSync(tmp + "/captions.vtt", vtt(p));
     writeFileSync(tmp + "/plan.json", raw);
     writeFileSync(

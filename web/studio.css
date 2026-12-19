@@ -664,3 +664,18 @@ legend {
     margin-bottom: 14px;
   }
 }
+#clip {
+  font-size: 12px;
+  gap: 4px;
+  color: #cbbaff;
+  padding: 3px;
+}
+#clip svg {
+  width: 14px;
+}
+video.solo {
+  position: static;
+  display: block;
+  height: 52dvh;
+  margin: 0 auto 16px;
+}

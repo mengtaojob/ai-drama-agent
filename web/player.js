@@ -133,3 +133,23 @@ $("#export").onclick = async () => {
   }
 };
 document.addEventListener("seekshot", () => queueMicrotask(time));
+$("#clip").onclick = () => {
+  v.pause();
+  task("仅渲染选中镜头的 144 帧与配音…", async () => {
+    const index = state.index,
+      revision = state.p.revision;
+    await api(url() + "/render", { revision, index });
+    const src = url() + "/clip/" + revision + "/" + index;
+    modal(
+      "镜头 " + two(index + 1) + " · 6 秒预览",
+      '<video class="solo" src="' +
+        src +
+        '" controls autoplay playsinline></video><a class="entry" href="' +
+        src +
+        '" download="shot-' +
+        two(index + 1) +
+        '.mp4">下载此镜头</a>',
+    );
+  });
+};
+$("dialog").addEventListener("close", () => $(".solo")?.pause());

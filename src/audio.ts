@@ -5,7 +5,7 @@ import type { Plan } from "./plan.ts";
 import ffmpeg from "@ffmpeg-installer/ffmpeg";
 const rate = 48000,
   tau = 2 * Math.PI;
-export function sound(p: Plan, tmp: string) {
+export function sound(p: Plan, tmp: string, index?: number) {
   const mix = new Float32Array(rate * 30);
   let seed = 268;
   function noise() {
@@ -110,7 +110,7 @@ export function sound(p: Plan, tmp: string) {
     ])
       fx(a, 0.4, (t) => 0.14 * sine(hz, t) * Math.exp(-8 * t));
   }
-  for (const s of p.shots) {
+  for (const s of index === undefined ? p.shots : [p.shots[index]]) {
     const l = s.line;
     if (!l) continue;
     const file = tmp + "/voice.aiff";
@@ -186,5 +186,10 @@ export function sound(p: Plan, tmp: string) {
   mix.forEach((v, i) =>
     out.writeInt16LE(Math.round(31000 * Math.tanh(v)), i * 2),
   );
-  writeFileSync(tmp + "/mix.pcm", out);
+  writeFileSync(
+    tmp + "/mix.pcm",
+    index === undefined
+      ? out
+      : out.subarray(index * 6 * rate * 2, (index + 1) * 6 * rate * 2),
+  );
 }

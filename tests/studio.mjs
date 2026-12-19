@@ -60,14 +60,22 @@ try {
       i !== 1,
     );
   console.log("single shot OK");
+  await get("#clip").click();
+  await expect(get("video.solo")).toBeVisible({ timeout: 30000 });
+  await expect
+    .poll(() => get("video.solo").evaluate((v) => v.duration))
+    .toBe(6);
+  await get("#close").click();
   await get("#refresh").click();
-  await expect(get("video")).toBeVisible({ timeout: 240000 });
+  await expect(get("article video")).toBeVisible({ timeout: 240000 });
   await get("#play").click();
   await expect
-    .poll(() => get("video").evaluate((v) => v.currentTime))
+    .poll(() => get("article video").evaluate((v) => v.currentTime))
     .toBeGreaterThan(6);
   await get(".clip").nth(3).click();
-  await expect.poll(() => get("video").evaluate((v) => v.currentTime)).toBe(18);
+  await expect
+    .poll(() => get("article video").evaluate((v) => v.currentTime))
+    .toBe(18);
   await get("#export").click();
   await expect(get("dialog a")).toHaveCount(3);
   for (const a of await get("dialog a").all())

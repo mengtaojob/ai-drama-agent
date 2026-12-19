@@ -94,17 +94,37 @@ app.get(path + "/video/:rev", (req, res) => {
     folder(z.string().parse(req.params.id)) + "/" + rev + "/episode.mp4",
   );
 });
+app.get(path + "/clip/:rev/:index", (req, res) => {
+  const rev = z.coerce.number().int().positive().parse(req.params.rev);
+  const index = z.coerce.number().int().min(0).max(4).parse(req.params.index);
+  res.sendFile(
+    folder(z.string().parse(req.params.id)) +
+      "/" +
+      rev +
+      "/clip-" +
+      index +
+      ".mp4",
+  );
+});
 let running = false;
 app.post(path + "/render", async (req, res) => {
   const p = load(z.string().parse(req.params.id));
   if (p.revision !== req.body.revision) throw Error("草稿已更新，请刷新");
-  if (view(p).ready) return void res.json(view(p));
+  const index = z.number().int().min(0).max(4).optional().parse(req.body.index);
+  if (index === undefined && view(p).ready) return void res.json(view(p));
   if (running) throw Error("本地正在渲染其他视频，请稍后再试");
   running = true;
   try {
     await promisify(execFile)(
       process.execPath,
-      ["--import", "tsx", "src/studio-render.ts", p.id, String(p.revision)],
+      [
+        "--import",
+        "tsx",
+        "src/studio-render.ts",
+        p.id,
+        String(p.revision),
+        ...(index === undefined ? [] : [String(index)]),
+      ],
       { timeout: 240000 },
     );
     res.json(view(p));
