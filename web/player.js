@@ -132,3 +132,4 @@ $("#export").onclick = async () => {
     toast(e.message);
   }
 };
+document.addEventListener("seekshot", () => queueMicrotask(time));

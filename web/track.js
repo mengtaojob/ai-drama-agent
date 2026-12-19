@@ -35,6 +35,7 @@ function active() {
   $("#next").disabled = state.index === 4;
 }
 function select(i, seek = true) {
+  if (seek) document.dispatchEvent(new Event("seekshot"));
   if (state.index !== i) {
     state.index = i;
     inspect();
@@ -96,6 +97,7 @@ video.ontimeupdate = () => {
   select(i, false);
 };
 document.addEventListener("rewrite", () => {
+  video.pause();
   const index = state.index,
     s = state.p.story.shots[index];
   modal(

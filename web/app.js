@@ -83,7 +83,7 @@ export async function save() {
       p.ready = false;
       state.dirty = changed;
       if (!changed) {
-        Object.assign(p, updated);
+        p.updated = updated.updated;
         saved();
         $("#name").textContent = p.story.title;
         document.dispatchEvent(new Event("saved"));

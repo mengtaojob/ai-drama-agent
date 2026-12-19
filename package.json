@@ -9,7 +9,8 @@
     "check": "tsc --noEmit",
     "create": "tsx src/compose.ts",
     "plan": "tsx src/compose.ts",
-    "studio": "tsx src/studio.ts"
+    "studio": "tsx src/studio.ts",
+    "test:studio": "node tests/studio.mjs"
   },
   "engines": {
     "node": ">=22"
