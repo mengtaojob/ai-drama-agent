@@ -1,4 +1,10 @@
-# DramaForge · AI 短剧工作台 M2.5
+# DramaForge · 本地 AI 短剧工作台
+
+**[M3 生图与动态视频使用指南](local/README.md)**
+
+在 Apple Silicon 上通过 SD 1.5 和 AnimateDiff-Lightning 生成关键帧与动态镜头。首次安装运行 `npm ci`、`npm run models:setup`，随后用 `npm run models:check` 确认状态。执行 `npm run studio` 后，在视频预览旁打开「AI 制片」生成、合成和下载。下方 M2.5 预览仍可独立使用。
+
+## M2.5 · 创作与动态分镜
 
 在 macOS 上使用本地 Ollama 和离线媒体工具，从一句话创作、编辑并预览 30 秒动态分镜。工作台与 YD 分发平台独立运行。当前不提供平台派单 API。
 
