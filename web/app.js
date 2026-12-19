@@ -53,6 +53,11 @@ export async function task(message, fn) {
   state.busy = true;
   document.body.inert = true;
   toast(message, true);
+  const started = Date.now();
+  const ticker = setInterval(() => {
+    $("#toast").textContent =
+      message + "　" + Math.floor((Date.now() - started) / 1000) + " 秒";
+  }, 1000);
   try {
     await save();
     await fn();
@@ -60,6 +65,7 @@ export async function task(message, fn) {
   } catch (e) {
     toast(e.message);
   } finally {
+    clearInterval(ticker);
     document.body.inert = false;
     state.busy = false;
   }
@@ -171,10 +177,13 @@ $("#create").onclick = () =>
   );
 async function init() {
   icons();
-  api("/api/status").then(({ model, online }) => {
-    $("#model").textContent = online ? model + " · 本地" : "模型离线";
-    $("#model").classList.toggle("online", online);
-  });
+  const status = () =>
+    api("/api/status").then(({ model, online }) => {
+      $("#model").textContent = online ? model + " · 本地" : "模型离线";
+      $("#model").classList.toggle("online", online);
+    });
+  status();
+  setInterval(status, 30000);
   const list = await api("/api/projects");
   open(
     await api(

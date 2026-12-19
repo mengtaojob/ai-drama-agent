@@ -679,3 +679,53 @@ video.solo {
   height: 52dvh;
   margin: 0 auto 16px;
 }
+body[inert] #toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+body[inert] #toast:before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ffffff33;
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+  flex: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#controls:has(#play:disabled) {
+  opacity: 0.62;
+}
+article:has(#refresh:not([hidden])) #controls {
+  visibility: hidden;
+}
+#refresh {
+  bottom: -45px;
+  z-index: 1;
+}
+#right .bar {
+  gap: 7px;
+  padding-inline: 16px;
+}
+@media (max-width: 440px) {
+  #library {
+    min-width: 0;
+  }
+  #model {
+    display: none;
+  }
+  #library b {
+    max-width: 17vw;
+  }
+  #create,
+  #export {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
