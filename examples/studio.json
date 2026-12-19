@@ -1,0 +1,231 @@
+{
+  "schemaVersion": "drama.plan.v1",
+  "title": "星归处",
+  "prompt": "夜晚，一只橘猫在海边捡到一颗坠落的星星，借着浪花把星星送回夜空。",
+  "format": {
+    "width": 720,
+    "height": 1280,
+    "frames": 720,
+    "fps": 24,
+    "language": "zh-CN"
+  },
+  "bible": {
+    "characters": {
+      "lead": {
+        "voice": "local-zh",
+        "look": "橘白相间毛发, 绿色瞳孔",
+        "ref": "lead.png",
+        "name": "阿橙",
+        "goal": "把捡到的星星送回夜空",
+        "personality": "憨厚善良, 直觉敏锐",
+        "kind": "猫",
+        "icon": "🐱",
+        "coat": "黄"
+      }
+    },
+    "locations": {
+      "stage": {
+        "ref": "stage.png",
+        "name": "黑礁湾",
+        "detail": "深夜漆黑海面, 孤石嶙峋, 只有零星灯塔光",
+        "setting": "海边",
+        "light": "夜晚"
+      }
+    },
+    "model": "qwen3.5:4b",
+    "story": {
+      "title": "星归处",
+      "synopsis": "深夜海边，橘猫叼着发光星星借浪送还天际的奇幻微短剧。",
+      "genre": "奇幻/温情",
+      "hero": {
+        "name": "阿橙",
+        "look": "橘白相间毛发, 绿色瞳孔",
+        "goal": "把捡到的星星送回夜空",
+        "personality": "憨厚善良, 直觉敏锐",
+        "kind": "猫",
+        "icon": "🐱",
+        "coat": "黄"
+      },
+      "scene": {
+        "name": "黑礁湾",
+        "detail": "深夜漆黑海面, 孤石嶙峋, 只有零星灯塔光",
+        "setting": "海边",
+        "light": "夜晚"
+      },
+      "shots": [
+        {
+          "beat": "发现",
+          "action": "阿橙在浪花中看见发光星星",
+          "line": "咦？这颗星星怎么发亮！",
+          "focus": "道具",
+          "motion": "走近",
+          "prop": "星星",
+          "icon": "⭐",
+          "sound": "水滴"
+        },
+        {
+          "beat": "尝试",
+          "action": "阿橙用爪子拨弄浪花托起星星",
+          "line": "嘿，我要送你回家啦！",
+          "focus": "人物",
+          "motion": "举起",
+          "prop": "星星",
+          "icon": "⭐",
+          "sound": "风"
+        },
+        {
+          "beat": "阻碍",
+          "action": "暗流卷走阿橙，星星悬于半空闪烁",
+          "line": "哎呀！水流太急我抓不住！",
+          "focus": "全景",
+          "motion": "走近",
+          "prop": "星星",
+          "icon": "⭐",
+          "sound": "水滴"
+        },
+        {
+          "beat": "关键行动",
+          "action": "阿橙跃入浪中借冲力抛起星星",
+          "line": "别怕！我带你飞！",
+          "focus": "人物",
+          "motion": "飞起",
+          "prop": "星星",
+          "icon": "⭐",
+          "sound": "风"
+        },
+        {
+          "beat": "结果",
+          "action": "星星升空化作星光融入夜空",
+          "line": "看！星星又回来了！",
+          "focus": "道具",
+          "motion": "飞起",
+          "prop": "星星",
+          "icon": "⭐",
+          "sound": "水滴"
+        }
+      ]
+    }
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "frames": [
+        0,
+        144
+      ],
+      "cast": [
+        "lead"
+      ],
+      "place": "stage",
+      "stateIn": "把捡到的星星送回夜空",
+      "stateOut": "阿橙在浪花中看见发光星星",
+      "beat": "发现",
+      "camera": "道具 · 走近",
+      "action": "阿橙在浪花中看见发光星星",
+      "sfx": "水滴",
+      "line": {
+        "at": 12,
+        "until": 136,
+        "speaker": "lead",
+        "source": "room",
+        "text": "咦？这颗星星怎么发亮！"
+      }
+    },
+    {
+      "id": "S02",
+      "frames": [
+        144,
+        288
+      ],
+      "cast": [
+        "lead"
+      ],
+      "place": "stage",
+      "stateIn": "阿橙在浪花中看见发光星星",
+      "stateOut": "阿橙用爪子拨弄浪花托起星星",
+      "beat": "尝试",
+      "camera": "人物 · 举起",
+      "action": "阿橙用爪子拨弄浪花托起星星",
+      "sfx": "风",
+      "line": {
+        "at": 156,
+        "until": 280,
+        "speaker": "lead",
+        "source": "room",
+        "text": "嘿，我要送你回家啦！"
+      }
+    },
+    {
+      "id": "S03",
+      "frames": [
+        288,
+        432
+      ],
+      "cast": [
+        "lead"
+      ],
+      "place": "stage",
+      "stateIn": "阿橙用爪子拨弄浪花托起星星",
+      "stateOut": "暗流卷走阿橙，星星悬于半空闪烁",
+      "beat": "阻碍",
+      "camera": "全景 · 走近",
+      "action": "暗流卷走阿橙，星星悬于半空闪烁",
+      "sfx": "水滴",
+      "line": {
+        "at": 300,
+        "until": 424,
+        "speaker": "lead",
+        "source": "room",
+        "text": "哎呀！水流太急我抓不住！"
+      }
+    },
+    {
+      "id": "S04",
+      "frames": [
+        432,
+        576
+      ],
+      "cast": [
+        "lead"
+      ],
+      "place": "stage",
+      "stateIn": "暗流卷走阿橙，星星悬于半空闪烁",
+      "stateOut": "阿橙跃入浪中借冲力抛起星星",
+      "beat": "关键行动",
+      "camera": "人物 · 飞起",
+      "action": "阿橙跃入浪中借冲力抛起星星",
+      "sfx": "风",
+      "line": {
+        "at": 444,
+        "until": 568,
+        "speaker": "lead",
+        "source": "room",
+        "text": "别怕！我带你飞！"
+      }
+    },
+    {
+      "id": "S05",
+      "frames": [
+        576,
+        720
+      ],
+      "cast": [
+        "lead"
+      ],
+      "place": "stage",
+      "stateIn": "阿橙跃入浪中借冲力抛起星星",
+      "stateOut": "星星升空化作星光融入夜空",
+      "beat": "结果",
+      "camera": "道具 · 飞起",
+      "action": "星星升空化作星光融入夜空",
+      "sfx": "水滴",
+      "line": {
+        "at": 588,
+        "until": 712,
+        "speaker": "lead",
+        "source": "room",
+        "text": "看！星星又回来了！"
+      }
+    }
+  ]
+}
