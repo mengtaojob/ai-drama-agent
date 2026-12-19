@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DramaForge · 短剧工作台</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <script defer src="/icons.js"></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong class="brand"
+        ><svg width="32" height="32" viewBox="0 0 32 32">
+          <path
+            fill="#bba4ff"
+            d="M2 3h18c8 0 13 8 10 16l-4 7H15l7-12c1-2 0-4-2-4H6z"
+          />
+          <path fill="#9071ff" d="M2 13h16L9 29H2l6-11H2z" /></svg
+        >DramaForge</strong
+      >
+      <div class="divider"></div>
+      <button id="library" class="plain">
+        <i data-lucide="folder-closed"></i><b id="name">项目</b
+        ><i data-lucide="chevron-down"></i>
+      </button>
+      <span id="saved"></span>
+      <span class="spacer"></span>
+      <span id="model">连接本地模型…</span>
+      <button id="create"><i data-lucide="plus"></i>新建短剧</button>
+      <button id="export" class="primary">
+        <i data-lucide="download"></i>导出
+      </button>
+    </header>
+    <main>
+      <aside id="left">
+        <nav id="tabs"></nav>
+        <section id="sheet"></section>
+      </aside>
+      <article>
+        <div class="bar">
+          <h2><i data-lucide="monitor-play"></i>视频预览</h2>
+          <span class="spacer"></span
+          ><small
+            >9:16 <span class="dot">·</span> 720P <span class="dot">·</span> 24
+            FPS</small
+          >
+        </div>
+        <div id="stage">
+          <video playsinline preload="metadata"></video
+          ><img id="still" alt="当前镜头" hidden /><button
+            id="refresh"
+            hidden
+            class="primary"
+          ></button>
+        </div>
+        <div id="controls"></div>
+      </article>
+      <aside id="right">
+        <div class="bar">
+          <h2><i data-lucide="sliders-horizontal"></i>镜头设置</h2>
+          <span class="spacer"></span><span class="badge" id="number"></span>
+        </div>
+        <section id="inspector"></section>
+      </aside>
+    </main>
+    <footer>
+      <div class="bar">
+        <h2><i data-lucide="panels-top-left"></i>分镜时间线</h2>
+        <small>5 个镜头 <span class="dot">/</span> 30 秒</small
+        ><span class="spacer"></span>
+        <div id="moves"></div>
+      </div>
+      <div id="track"></div>
+    </footer>
+    <dialog>
+      <form>
+        <div class="bar">
+          <h2 id="heading"></h2>
+          <span class="spacer"></span
+          ><button class="plain" type="button" id="close" aria-label="关闭">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div id="content"></div>
+      </form>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>
