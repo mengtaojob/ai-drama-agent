@@ -36,7 +36,7 @@ export function controls(info, status, i, saved) {
   <div class="directGrid">
   ${options("hero", "角色参考 · 关键帧", refs, "none")}
   ${options("method", "角色生成", { latent: "参考图重绘", ...(status.adapter ? { adapter: "IP-Adapter Plus" } : {}) }, "latent")}
-  ${options("framing", "参考构图", { original: "原构图", close: "近景", reverse: "反向" }, "original")}
+  ${options("framing", "参考构图", { original: "原构图", close: "近景", reverse: "反向", detail: "下方特写" }, "original")}
   ${options("redraw", "重绘幅度（重绘模式）", presets({ 0.42: "低 · 保留外观", 0.54: "中 · 平衡", 0.74: "高 · 换姿势" }, v.redraw), 0.54)}
   ${options("scene", "场景色调 · 视频", refs, "none")}
   ${options("night", "光线", { false: "原光线", true: "冷调夜色" }, false)}

@@ -50,3 +50,35 @@ test("拒绝未知推理模式、非法索引、空提示词与越界种子", ()
     assert.throws(() => request.parse({ ...valid, ...patch }));
   }
 });
+
+test("导演参数限制镜头来源、模型、道具、变化强度", () => {
+  const valid = {
+    revision: 1,
+    index: 2,
+    mode: "i2v",
+    prompt: "a kitten",
+    seed: 0,
+    steps: 8,
+    hero: 0,
+    scene: 1,
+    retry: true,
+    framing: "detail",
+    direction: { action: "run", camera: "push", star: "drift", strength: 0.53 },
+  };
+  assert.deepEqual(request.parse(valid), valid);
+  for (const patch of [
+    { hero: "../../etc" },
+    { scene: 5 },
+    { steps: 16 },
+    { redraw: 0.95 },
+    { method: "remote" },
+    ...[
+      { camera: "rotate" },
+      { action: "shell" },
+      { strength: 1 },
+      { star: "other" },
+    ].map((x) => ({ direction: { ...valid.direction, ...x } })),
+  ]) {
+    assert.throws(() => request.parse({ ...valid, ...patch }));
+  }
+});

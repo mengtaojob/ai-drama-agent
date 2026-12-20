@@ -71,6 +71,8 @@ def recast(pipe, prompt, seed, out, method, framing, redraw=0.54):
     source = Image.open(out / "hero.png").convert("RGB")
     if framing == "close":
         source = ImageOps.fit(source, (384, 672), bleed=0.16)
+    elif framing == "detail":
+        source = source.crop((96, 305, 288, 641)).resize((384, 672), Image.Resampling.LANCZOS)
     elif framing == "reverse":
         source = ImageOps.mirror(source)
 

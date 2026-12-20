@@ -20,7 +20,7 @@ export const request = z.object({
     })
     .optional(),
   redraw: z.number().min(0.35).max(0.85).optional(),
-  framing: z.enum(["original", "close", "reverse"]).optional(),
+  framing: z.enum(["original", "close", "reverse", "detail"]).optional(),
   method: z.enum(["latent", "adapter"]).optional(),
   steps: z.union([z.literal(4), z.literal(8)]).optional(),
   mode: z.enum(["image", "t2v", "i2v"]),
