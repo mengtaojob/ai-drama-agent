@@ -6,11 +6,11 @@ from pathlib import Path
 from continuity import apply_grade
 from PIL import Image
 from quality import choose
-import sys, json, time
+import sys, json, time, os
 
 
-def run(spec, folder):
-    start = time.monotonic()
+def run(spec, folder, resume=None):
+    start = time.monotonic() if resume is None else resume
     mode = spec["mode"]
     prompt = spec["prompt"]
     seed = spec["seed"]
@@ -32,17 +32,16 @@ def run(spec, folder):
         reference = (folder / "keyframe.png") if mode == "i2v" else None
         if spec.get("pose") and mode == "t2v":
             from pose import control_image
-            control_image(base, prompt, seed, folder, spec["pose"], spec.get("poseScale", .85), .63)
+            if resume is None:
+                control_image(base, prompt, seed, folder, spec["pose"], spec.get("poseScale", .85), .63)
             reference = folder / "keyframe.png"
             spec["generatedGuide"] = True
-        if spec.get("pose") and spec.get("multiPose"):
-            from pose_sequence import paint
-            paint(base, Image.open(reference).convert("RGB"), spec, folder)
-        if spec.get("pose"):
-            import gc
-            import torch
-            gc.collect()
-            torch.mps.empty_cache()
+        if resume is None and spec.get("pose") and (spec.get("multiPose") or mode == "t2v"):
+            if spec.get("multiPose"):
+                from pose_sequence import paint
+                paint(base, Image.open(reference).convert("RGB"), spec, folder)
+            # Replace the process so image-model Metal allocations cannot overlap the video pass.
+            os.execv(sys.executable, [sys.executable, __file__, str(folder), str(start)])
         steps = spec.get("steps", 4)
         pipe = load_motion(base, reference is not None, steps, spec.get("pose"))
         result = choose(lambda candidate: video(pipe, prompt, candidate, folder,
@@ -56,4 +55,5 @@ def run(spec, folder):
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
-    run(json.loads((folder / "request.json").read_text()), folder)
+    run(json.loads((folder / "request.json").read_text()), folder,
+        float(sys.argv[2]) if len(sys.argv) == 3 else None)
