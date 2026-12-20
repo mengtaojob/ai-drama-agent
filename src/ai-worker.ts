@@ -26,7 +26,7 @@ const body = JSON.parse(readFileSync(0, "utf8"));
 if (p.revision !== body.revision) throw Error("版本已更新");
 const root = library(p);
 mkdirSync(root, { recursive: true });
-function generate({ index, mode, prompt, seed }: Request) {
+function generate({ index, mode, prompt, seed, steps }: Request) {
   const dir = slot(p, index),
     id = randomUUID();
   mkdirSync(dir, { recursive: true });
@@ -44,7 +44,7 @@ function generate({ index, mode, prompt, seed }: Request) {
     }
     writeFileSync(
       tmp + "/request.json",
-      JSON.stringify({ mode, prompt, seed, reference }),
+      JSON.stringify({ mode, prompt, seed, reference, steps }),
     );
     execFileSync(".venv/bin/python", ["local/infer.py", tmp], {
       timeout: 1200000,

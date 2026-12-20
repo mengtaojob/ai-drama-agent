@@ -17,8 +17,9 @@ def run(spec, folder):
         result = {"width": 384, "height": 672}
     else:
         reference = (folder / "keyframe.png") if mode == "i2v" else None
-        pipe = load_motion(base, reference is not None)
-        result = video(pipe, prompt, seed, folder, reference)
+        steps = spec.get("steps", 4)
+        pipe = load_motion(base, reference is not None, steps)
+        result = video(pipe, prompt, seed, folder, reference, steps)
     result.update(spec, seconds=round(time.monotonic() - start, 2))
     (folder / "inference.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2)

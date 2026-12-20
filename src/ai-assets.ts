@@ -7,6 +7,7 @@ export const indexSchema = z.number().int().min(0).max(4);
 export const request = z.object({
   revision: z.number().int().positive(),
   index: indexSchema,
+  steps: z.union([z.literal(4), z.literal(8)]).optional(),
   mode: z.enum(["image", "t2v", "i2v"]),
   prompt: z.string().trim().min(3).max(500),
   seed: z.number().int().min(0).max(2147483647),

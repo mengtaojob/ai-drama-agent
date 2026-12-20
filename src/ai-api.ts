@@ -17,6 +17,8 @@ export const ai = Router({ mergeParams: true });
 let running = false;
 type Health = {
   mps: boolean;
+  eight?: boolean;
+  adapter?: boolean;
   image: boolean;
   ready: boolean;
   missing: string[];
@@ -96,6 +98,8 @@ ai.post("/run", async (req, res) => {
   if (p.revision !== spec.revision) throw Error("草稿已变化，请刷新");
   if (spec.mode !== "assemble") {
     const status = await health();
+    if (spec.mode !== "image" && spec.steps === 8 && !status.eight)
+      throw Error("请先运行 npm run models:upgrade 安装 8 步权重");
     if (spec.mode === "image" ? !status.image : !status.ready)
       throw Error("请先检查本地环境并完成模型安装：npm run models:setup");
   }

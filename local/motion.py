@@ -14,8 +14,11 @@ from safetensors.torch import load_file
 from weights import ROOT, MOTION, FILES
 
 
-def load_motion(base, conditioned):
-    path = ROOT / "motion" / FILES[MOTION][1][0]
+from upgrade import EIGHT
+
+
+def load_motion(base, conditioned, steps=4):
+    path = ROOT / "motion" / (EIGHT if steps == 8 else FILES[MOTION][1][0])
     adapter = MotionAdapter().half()
     adapter.load_state_dict(load_file(path), strict=True)
     scheduler = EulerDiscreteScheduler.from_config(
@@ -50,7 +53,7 @@ def measure(images):
 
 
 @torch.inference_mode()
-def video(pipe, prompt, seed, out, reference=None):
+def video(pipe, prompt, seed, out, reference=None, steps=4):
     count, width, height = 24, 288, 512
     if reference:
         # A constant source is the conditioning input, never the exported sequence.
@@ -62,7 +65,7 @@ def video(pipe, prompt, seed, out, reference=None):
         prompt=prompt,
         generator=rng(seed),
         guidance_scale=1.0,
-        num_inference_steps=4,
+        num_inference_steps=steps,
         decode_chunk_size=2,
         width=width,
         height=height,
