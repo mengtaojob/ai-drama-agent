@@ -26,3 +26,13 @@ def apply_grade(images, folder, spec):
     path = folder / "scene.png"
     scene = Image.open(path).convert("RGB") if path.exists() else None
     return grade(images, scene, spec.get("night", False))
+
+
+def stabilize(frames):
+    """Remove fast global exposure pulses while retaining gradual changes."""
+    brightness = np.array([np.asarray(f.convert("L"), dtype=np.float32).mean()
+                           for f in frames])
+    target = np.convolve(np.pad(brightness, 2, mode="edge"),
+                         np.array([1, 2, 4, 2, 1])/10, mode="valid")
+    correction = np.rint(np.clip(target - brightness, -8, 8)).astype(int)
+    return [f.point(lambda x: x + int(change)) for f, change in zip(frames, correction)]

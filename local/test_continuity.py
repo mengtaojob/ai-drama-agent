@@ -30,6 +30,13 @@ class ContinuityTests(unittest.TestCase):
         self.assertIn("亮度闪烁",issues)
         self.assertIn("画面跳变",issues)
 
+    def test_stabilize(self):
+        from continuity import stabilize
+        pulsing = [f.point(lambda x:x+i%2*10) for i,f in enumerate(self.frames)]
+        after = inspect_clip(stabilize(pulsing))
+        self.assertLess(after["flicker"],inspect_clip(pulsing)["flicker"])
+        self.assertGreater(after["motion"],.45)
+
     def test_ref(self):
         self.assertIn("偏离参考画面",inspect_clip(self.frames,Image.new("RGB",self.im.size))["issues"])
 

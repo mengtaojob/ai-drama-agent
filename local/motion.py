@@ -82,7 +82,13 @@ def video(pipe, prompt, seed, out, reference=None, steps=4, spec=None):
     for frame in frames:
         check_image(frame)
     from quality import inspect_clip
+    measure(frames)
+    raw = inspect_clip(frames)
+    if direction and raw["flicker"] > 4:
+        from continuity import stabilize
+        frames = stabilize(frames)
     metrics = measure(frames)
+    metrics["rawFlicker"] = raw["flicker"]
     ref = apply_grade([image], out, spec or {})[0] if reference else None
     metrics["quality"] = inspect_clip(frames, ref)
     frames = [sparkle(f, direction.get("star"), i/(count-1)) for i,f in enumerate(frames)]
