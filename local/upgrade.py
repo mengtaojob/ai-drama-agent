@@ -17,8 +17,14 @@ def installed(repo):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", choices=["motion","adapter"])
+    options = parser.parse_args()
     jobs = []
     for repo, (rev, folder, names) in EXTRA.items():
+        if options.only and options.only != folder:
+            continue
         url = f"https://huggingface.co/api/models/{repo}/revision/{rev}?blobs=true"
         data = json.loads(subprocess.check_output(["curl", "-fsSL", "--retry", "3", url]))
         meta = {f["rfilename"]: f for f in data["siblings"]}

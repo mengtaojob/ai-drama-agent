@@ -96,7 +96,7 @@ def fetch(item):
 
     # Allocate connections in proportion to checkpoint size.
     workers = (
-        10 if info["size"] > 1_000_000_000 else 6 if info["size"] > 500_000_000 else 2
+        10 if info["size"] > 1_000_000_000 else 12 if info["size"] > 500_000_000 else 2
     )
     with ThreadPoolExecutor(workers) as pool:
         parts = list(pool.map(get, range(0, info["size"], chunk)))
