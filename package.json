@@ -15,7 +15,8 @@
     "models:check": ".venv/bin/python local/check.py",
     "test:media": "node --import tsx tests/media.mjs",
     "models:upgrade": ".venv/bin/python local/upgrade.py",
-    "compare": ".venv/bin/python local/compare.py"
+    "compare": ".venv/bin/python local/compare.py",
+    "models:probe": ".venv/bin/python local/video_probe.py"
   },
   "engines": {
     "node": ">=22"
