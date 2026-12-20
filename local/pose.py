@@ -19,8 +19,11 @@ def skeleton(action, t):
            (.61,.25),(.64,.395),(.655,.52),(.435,.527),(.42,.715),(.4,.91),
            (.565,.527),(.58,.715),(.6,.91),(.477,.144),(.523,.144),(.45,.16),(.55,.16)]
     if action == "wave":
-        angle = .6*sin(4*pi*t)
-        pts[6:8] = [(.77,.235),(.77+.215*sin(angle),.235-.126*cos(angle))]
+        # Start at the outer extreme. Keep the wrist clear of the face.
+        swing = cos(4*pi*t)
+        x,y = .756+.028*swing,.255+.029*swing
+        angle = .81*swing
+        pts[6:8] = [(x,y),(x+.202*sin(angle),y-.12*cos(angle))]
     elif action == "raise":
         angle = pi*.86*(.5-.5*cos(pi*t))
         for i,sign in [(2,-1),(5,1)]:
