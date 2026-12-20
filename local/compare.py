@@ -47,7 +47,38 @@ def compare(ff, before, after, dest):
                     str(dest/"side-by-side.mp4")], check=True)
 
 
+def three_way(ff, before, four, eight, dest):
+    # One header above all three columns. Keep the title outside the picture.
+    import tempfile
+    dest.mkdir(parents=True, exist_ok=True)
+    labels = ["M3", "M3.5   /   4 steps", "M3.5   /   8 steps"]
+    header = Image.new("RGB", (1620, 72), "#121526")
+    draw = ImageDraw.Draw(header)
+    font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 30)
+    args = [ff, "-v", "error", "-y"]
+    scores = {}
+    graph = []
+    for i, (label, path) in enumerate(zip(labels, [before, four, eight])):
+        draw.text((270+i*540, 36), label, anchor="mm", fill="#edecff", font=font)
+        args.extend(["-i", str(path)])
+        graph.append(f"[{i}:v]scale=540:960,setsar=1[c{i}]")
+        scores[label] = stats(decode(ff, path, 72, 128, 4))
+    graph.extend(["[c0][c1][c2]hstack=inputs=3,pad=1620:1032:0:72[body]",
+                  "[body][3:v]overlay=0:0:repeatlast=1[v]"])
+    with tempfile.TemporaryDirectory() as temp:
+        title = str(Path(temp)/"header.png")
+        header.save(title)
+        subprocess.run(args+["-i", title, "-filter_complex", ";".join(graph),
+                        "-map", "[v]", "-map", "1:a", "-c:a", "copy", "-c:v", "libx264",
+                        "-crf", "17", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", str(dest/"three-way.mp4")], check=True)
+    (dest/"three-way.json").write_text(json.dumps(scores, ensure_ascii=False, indent=2))
+
+
 if __name__ == "__main__":
     ff = subprocess.check_output(["node","-p","require('@ffmpeg-installer/ffmpeg').path"],
                                  text=True).strip()
-    compare(ff, Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
+    if len(sys.argv) not in (4, 5):
+        raise SystemExit("用法: npm run compare -- 原片 四步版 [八步版] 输出目录")
+    render = three_way if len(sys.argv) == 5 else compare
+    render(ff, *map(Path, sys.argv[1:]))
