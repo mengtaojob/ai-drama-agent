@@ -14,7 +14,8 @@
     "models:setup": "python3.12 -m venv .venv && .venv/bin/python -m pip install --resume-retries 20 -r local/requirements.txt && .venv/bin/python local/weights.py",
     "models:check": ".venv/bin/python local/check.py",
     "test:media": "node --import tsx tests/media.mjs",
-    "models:upgrade": ".venv/bin/python local/upgrade.py"
+    "models:upgrade": ".venv/bin/python local/upgrade.py",
+    "compare": ".venv/bin/python local/compare.py"
   },
   "engines": {
     "node": ">=22"
