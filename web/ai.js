@@ -12,6 +12,7 @@ import {
   save,
 } from "./app.js";
 
+import { controls, readControls, settings } from "./direction.js";
 const base = () => url() + "/ai";
 let selected = 0;
 const storageKey = (i) =>
@@ -33,7 +34,11 @@ function saveForm() {
   if (!$("#aiPrompt")) return;
   localStorage.setItem(
     storageKey(selected),
-    JSON.stringify({ prompt: $("#aiPrompt").value, seed: $("#aiSeed").value }),
+    JSON.stringify({
+      director: readControls(),
+      prompt: $("#aiPrompt").value,
+      seed: $("#aiSeed").value,
+    }),
   );
 }
 function job(message, fn) {
@@ -61,6 +66,7 @@ async function run(mode, i) {
   const request = { revision: state.p.revision, mode };
   if (mode !== "assemble")
     Object.assign(request, {
+      ...settings(mode, draft.director),
       seed,
       index: i,
       prompt: draft.prompt?.trim() || (await suggest(i)),
@@ -116,6 +122,7 @@ async function show(error = "") {
  <div class="aiTabs">${files}</div>
  ${error ? '<p class="aiError">' + esc(error) + "</p>" : ""}
  <div class="modelHealth">${status.ready ? "Apple Metal　·　SD 1.5　+　AnimateDiff Lightning　已就绪" : status.image ? "SD 1.5 已就绪，视频模型待安装" : "模型或 MPS 尚未就绪 · 请运行 npm run models:setup 并检查 models:check"}</div>
+ ${controls(info, status, i, d.director)}
  <div class="aiGrid">
  <div class="aiForm"><b>镜头 ${two(i + 1)} · ${esc(s.focus)}</b>
  <p>${esc(s.action)}</p>
@@ -144,6 +151,9 @@ async function show(error = "") {
   $("[data-mode=t2v]").disabled = !status.ready;
   $("[data-mode=i2v]").disabled = !status.ready || !img;
   $("#batch").disabled = count !== 5 && !status.ready;
+  document
+    .querySelectorAll("[data-direct]")
+    .forEach((el) => (el.onchange = saveForm));
   $("#aiPrompt").oninput = $("#aiSeed").oninput = saveForm;
   $("#dice").onclick = () => {
     $("#aiSeed").value = Math.floor(Math.random() * 2147483647);
@@ -182,6 +192,7 @@ async function show(error = "") {
               localStorage.setItem(
                 storageKey(n),
                 JSON.stringify({
+                  ...edit(n),
                   prompt: item.image.prompt,
                   seed: item.image.seed,
                 }),

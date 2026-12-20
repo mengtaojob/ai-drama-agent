@@ -841,3 +841,31 @@ dialog:has(#aiPanel) {
   font-size: 12px;
   margin: 0 0 12px;
 }
+
+.direct,
+.audit {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  font-size: 13px;
+}
+.direct summary {
+  cursor: pointer;
+  color: #d1bfff;
+  font-weight: 600;
+}
+.directGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(174px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.directGrid select {
+  width: 100%;
+  margin: 5px 0 0;
+}
+.audit:not(.aiError) {
+  color: #9ee0c8;
+  background: #15262a;
+}
