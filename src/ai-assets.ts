@@ -10,6 +10,15 @@ export const request = z.object({
   scene: indexSchema.optional(),
   night: z.boolean().optional(),
   hero: indexSchema.optional(),
+  direction: z
+    .object({
+      camera: z.enum(["fixed", "push", "pull", "left", "right", "up"]),
+      action: z.enum(["prompt", "reach", "run", "leap", "look"]),
+      star: z.enum(["off", "discover", "lift", "drift", "launch", "sky"]),
+      strength: z.number().min(0.4).max(0.85),
+    })
+    .optional(),
+  redraw: z.number().min(0.35).max(0.85).optional(),
   framing: z.enum(["original", "close", "reverse"]).optional(),
   method: z.enum(["latent", "adapter"]).optional(),
   steps: z.union([z.literal(4), z.literal(8)]).optional(),

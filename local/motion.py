@@ -15,6 +15,7 @@ from weights import ROOT, MOTION, FILES
 
 
 from upgrade import EIGHT
+from direction import guide, ACTIONS, sparkle
 
 
 def load_motion(base, conditioned, steps=4):
@@ -55,10 +56,13 @@ def measure(images):
 @torch.inference_mode()
 def video(pipe, prompt, seed, out, reference=None, steps=4, spec=None):
     count, width, height = 24, 288, 512
+    direction = (spec or {}).get("direction", {})
+    action = ACTIONS.get(direction.get("action"))
+    if action:
+        prompt = action + ", " + prompt
     if reference:
-        # A constant source is the conditioning input, never the exported sequence.
         image = Image.open(reference).convert("RGB").resize((width, height))
-        args = dict(video=[image] * count, strength=0.66, enforce_inference_steps=True)
+        args = dict(video=guide(image, count, direction.get("camera")), strength=direction.get("strength", 0.66), enforce_inference_steps=True)
     else:
         args = dict(num_frames=count)
     frames = pipe(
@@ -78,6 +82,7 @@ def video(pipe, prompt, seed, out, reference=None, steps=4, spec=None):
     for frame in frames:
         check_image(frame)
     metrics = measure(frames)
+    frames = [sparkle(f, direction.get("star"), i/(count-1)) for i,f in enumerate(frames)]
     for i, frame in enumerate(frames):
         frame.save(out / f"{i:03}.png")
     sheet = Image.new("RGB", (width * 4, height))

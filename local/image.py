@@ -63,7 +63,7 @@ def keyframe(pipe, prompt, seed, out: Path):
 
 
 @torch.inference_mode()
-def recast(pipe, prompt, seed, out, method, framing):
+def recast(pipe, prompt, seed, out, method, framing, redraw=0.54):
     """Use one stored project frame as appearance reference. Never load user paths."""
     from PIL import Image, ImageOps
     from diffusers import StableDiffusionImg2ImgPipeline
@@ -85,7 +85,7 @@ def recast(pipe, prompt, seed, out, method, framing):
                       num_inference_steps=20)
     else:
         editor = StableDiffusionImg2ImgPipeline.from_pipe(pipe)
-        result = editor(**args, image=source, strength=0.54, num_inference_steps=24)
+        result = editor(**args, image=source, strength=redraw, num_inference_steps=24)
     image = result.images[0]
     check_image(image)
     image.save(out / "keyframe.png")

@@ -35,6 +35,8 @@ function generate({
   scene,
   night,
   hero,
+  direction,
+  redraw,
   framing,
   method,
 }: Request) {
@@ -77,6 +79,8 @@ function generate({
         night,
         heroId,
         hero,
+        direction,
+        redraw,
         framing,
         method,
       }),

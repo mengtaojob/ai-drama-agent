@@ -15,7 +15,7 @@ def run(spec, folder):
     base = load_image()
     if mode == "image":
         if spec.get("heroId"):
-            recast(base, prompt, seed, folder, spec.get("method"), spec.get("framing"))
+            recast(base, prompt, seed, folder, spec.get("method"), spec.get("framing"), spec.get("redraw", 0.54))
         else:
             keyframe(base, prompt, seed, folder)
         path = folder / "keyframe.png"
