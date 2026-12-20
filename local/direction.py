@@ -30,7 +30,7 @@ def star_position(path, t):
     if path == "discover":
         return .80, .74 + .012*sin(t*2*pi)
     if path == "lift":
-        return .81-.06*t, .78-.18*t-.045*sin(pi*t)
+        return .23+.12*t, .82-.11*t-.025*sin(pi*t)
     if path == "drift":
         return .22+.10*sin(2*pi*t), .61-.07*sin(3*pi*t)
     if path == "launch":
