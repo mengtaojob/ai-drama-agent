@@ -9,6 +9,7 @@ export const request = z.object({
   index: indexSchema,
   scene: indexSchema.optional(),
   night: z.boolean().optional(),
+  multiPose: z.boolean().optional(),
   pose: z.enum(["wave", "stride", "raise"]).optional(),
   poseScale: z.number().min(0.3).max(1.5).optional(),
   adapterScale: z.number().min(0.1).max(1.2).optional(),

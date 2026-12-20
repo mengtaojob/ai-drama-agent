@@ -30,6 +30,19 @@ def run(spec, folder):
         result = {"width": 384, "height": 672}
     else:
         reference = (folder / "keyframe.png") if mode == "i2v" else None
+        if spec.get("pose") and mode == "t2v":
+            from pose import control_image
+            control_image(base, prompt, seed, folder, spec["pose"], spec.get("poseScale", .85), .63)
+            reference = folder / "keyframe.png"
+            spec["generatedGuide"] = True
+        if spec.get("pose") and spec.get("multiPose"):
+            from pose_sequence import paint
+            paint(base, Image.open(reference).convert("RGB"), spec, folder)
+        if spec.get("pose"):
+            import gc
+            import torch
+            gc.collect()
+            torch.mps.empty_cache()
         steps = spec.get("steps", 4)
         pipe = load_motion(base, reference is not None, steps, spec.get("pose"))
         result = choose(lambda candidate: video(pipe, prompt, candidate, folder,

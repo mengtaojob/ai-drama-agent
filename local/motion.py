@@ -76,6 +76,15 @@ def video(pipe, prompt, seed, out, reference=None, steps=4, spec=None):
         from pose import render
         poses = [render(spec["pose"],i/(count-1),(width,height)) for i in range(count)]
         camera = direction.get("camera") if reference else None
+        if spec.get("multiPose"):
+            from pose_sequence import phase
+            track = []
+            for i in range(count):
+                index = phase(spec["pose"], i, count)
+                with Image.open(out/f"phase{index}.png") as im:
+                    still = im.convert("RGB").resize((width,height))
+                track.append(guide(still,count,camera)[i])
+            args["video"] = track
         if camera and camera != "fixed":
             poses = [guide(p,count,camera)[i] for i,p in enumerate(poses)]
         args.update(conditioning_frames=poses, controlnet_conditioning_scale=spec.get("poseScale", .85))

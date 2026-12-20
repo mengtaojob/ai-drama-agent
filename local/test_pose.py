@@ -11,3 +11,13 @@ class TestPose(unittest.TestCase):
             self.assertNotEqual(sequence[0],sequence[5])
             self.assertIsNotNone(render(action,0,(288,512)).getbbox())
         self.assertRaises(ValueError,skeleton,"cat",0)
+
+    def test_phase_path(self):
+        from pose_sequence import phase,mask_for
+        for action in ("wave","stride","raise"):
+            phases=[phase(action,i,24) for i in range(24)]
+            self.assertEqual(phases[0],0)
+            self.assertEqual(set(phases),set(range(6 if action=="stride" else 7)))
+            mask=mask_for(action,(384,672))
+            self.assertEqual(mask.getpixel((192,95)),0)
+            self.assertGreater(mask.getbbox()[2],200)
