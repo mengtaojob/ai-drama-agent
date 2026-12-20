@@ -10,6 +10,7 @@ export const request = z.object({
   scene: indexSchema.optional(),
   night: z.boolean().optional(),
   hero: indexSchema.optional(),
+  retry: z.boolean().optional(),
   direction: z
     .object({
       camera: z.enum(["fixed", "push", "pull", "left", "right", "up"]),

@@ -3,7 +3,9 @@
 from image import load_image, keyframe, recast
 from motion import load_motion, video
 from pathlib import Path
-from continuity import apply_grade, Image
+from continuity import apply_grade
+from PIL import Image
+from quality import choose
 import sys, json, time
 
 
@@ -26,7 +28,9 @@ def run(spec, folder):
         reference = (folder / "keyframe.png") if mode == "i2v" else None
         steps = spec.get("steps", 4)
         pipe = load_motion(base, reference is not None, steps)
-        result = video(pipe, prompt, seed, folder, reference, steps, spec)
+        result = choose(lambda candidate: video(pipe, prompt, candidate, folder,
+                                                reference, steps, spec),
+                        seed, spec.get("retry", False))
     result.update(spec, seconds=round(time.monotonic() - start, 2))
     (folder / "inference.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2)

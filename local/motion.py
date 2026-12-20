@@ -81,7 +81,10 @@ def video(pipe, prompt, seed, out, reference=None, steps=4, spec=None):
     frames = apply_grade(frames, out, spec or {})
     for frame in frames:
         check_image(frame)
+    from quality import inspect_clip
     metrics = measure(frames)
+    ref = apply_grade([image], out, spec or {})[0] if reference else None
+    metrics["quality"] = inspect_clip(frames, ref)
     frames = [sparkle(f, direction.get("star"), i/(count-1)) for i,f in enumerate(frames)]
     for i, frame in enumerate(frames):
         frame.save(out / f"{i:03}.png")
