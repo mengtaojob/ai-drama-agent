@@ -1,7 +1,7 @@
 """Offline readiness probe. Does not fetch weights."""
 
 from weights import FILES, BASE, ROOT
-from upgrade import installed, MOTION, ADAPTER
+from upgrade import installed, MOTION, ADAPTER, POSE
 import json
 import torch
 from safetensors import safe_open
@@ -34,6 +34,7 @@ def check():
     )
     return dict(
         image=image,
+        pose=mps and installed(POSE),
         eight=mps and installed(MOTION),
         adapter=mps and installed(ADAPTER),
         mps=mps,

@@ -20,6 +20,7 @@ type Health = {
   mps: boolean;
   eight?: boolean;
   adapter?: boolean;
+  pose?: boolean;
   image: boolean;
   ready: boolean;
   missing: string[];
@@ -106,6 +107,22 @@ ai.post("/run", async (req, res) => {
   if (p.revision !== spec.revision) throw Error("草稿已变化，请刷新");
   if (spec.mode !== "assemble") {
     const status = await health();
+    if (spec.pose && !status.pose)
+      throw Error("请先安装人体姿态模型 npm run models:upgrade -- --only pose");
+    if (
+      spec.mode === "image" &&
+      spec.pose &&
+      (spec.hero !== undefined || spec.portrait) &&
+      spec.method !== "adapter"
+    )
+      throw Error("人体姿态叠加角色参考时请选择 IP-Adapter Plus");
+    if (
+      spec.mode === "image" &&
+      spec.method === "adapter" &&
+      !spec.portrait &&
+      spec.hero === undefined
+    )
+      throw Error("请选择角色参考");
     if (
       spec.mode === "image" &&
       (spec.hero !== undefined || spec.portrait) &&

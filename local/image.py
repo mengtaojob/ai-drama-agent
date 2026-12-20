@@ -62,8 +62,15 @@ def keyframe(pipe, prompt, seed, out: Path):
     return round(time.monotonic() - start, 2)
 
 
+def attach_adapter(pipe, scale):
+    pipe.load_ip_adapter(str(ROOT / "adapter"), subfolder="models",
+                         weight_name="ip-adapter-plus_sd15.safetensors",
+                         local_files_only=True)
+    pipe.set_ip_adapter_scale(scale)
+
+
 @torch.inference_mode()
-def recast(pipe, prompt, seed, out, method, framing, redraw=0.54):
+def recast(pipe, prompt, seed, out, method, framing, redraw=0.54, adapter_scale=0.63):
     """Use one stored project frame as appearance reference. Never load user paths."""
     from PIL import Image, ImageOps
     from diffusers import StableDiffusionImg2ImgPipeline
@@ -79,10 +86,7 @@ def recast(pipe, prompt, seed, out, method, framing, redraw=0.54):
     args = dict(prompt=prompt, generator=rng(seed), guidance_scale=7,
                 negative_prompt="duplicate, extra limbs, deformed, text, watermark, blurry")
     if method == "adapter":
-        pipe.load_ip_adapter(str(ROOT / "adapter"), subfolder="models",
-                             weight_name="ip-adapter-plus_sd15.safetensors",
-                             local_files_only=True)
-        pipe.set_ip_adapter_scale(0.63)
+        attach_adapter(pipe, adapter_scale)
         result = pipe(**args, ip_adapter_image=source, width=384, height=672,
                       num_inference_steps=20)
     else:
