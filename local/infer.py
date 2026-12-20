@@ -1,6 +1,6 @@
 """One local job, dispatched by the studio. No remote inference or downloads."""
 
-from image import load_image, keyframe
+from image import load_image, keyframe, recast
 from motion import load_motion, video
 from pathlib import Path
 import sys, json, time
@@ -13,7 +13,10 @@ def run(spec, folder):
     seed = spec["seed"]
     base = load_image()
     if mode == "image":
-        keyframe(base, prompt, seed, folder)
+        if spec.get("heroId"):
+            recast(base, prompt, seed, folder, spec.get("method"), spec.get("framing"))
+        else:
+            keyframe(base, prompt, seed, folder)
         result = {"width": 384, "height": 672}
     else:
         reference = (folder / "keyframe.png") if mode == "i2v" else None

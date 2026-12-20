@@ -98,6 +98,13 @@ ai.post("/run", async (req, res) => {
   if (p.revision !== spec.revision) throw Error("草稿已变化，请刷新");
   if (spec.mode !== "assemble") {
     const status = await health();
+    if (
+      spec.mode === "image" &&
+      spec.hero !== undefined &&
+      spec.method === "adapter" &&
+      !status.adapter
+    )
+      throw Error("请先下载 IP-Adapter 参考权重");
     if (spec.mode !== "image" && spec.steps === 8 && !status.eight)
       throw Error("请先运行 npm run models:upgrade 安装 8 步权重");
     if (spec.mode === "image" ? !status.image : !status.ready)

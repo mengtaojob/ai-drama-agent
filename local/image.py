@@ -60,3 +60,32 @@ def keyframe(pipe, prompt, seed, out: Path):
     check_image(image)
     image.save(out / "keyframe.png")
     return round(time.monotonic() - start, 2)
+
+
+@torch.inference_mode()
+def recast(pipe, prompt, seed, out, method, framing):
+    """Use one stored project frame as appearance reference. Never load user paths."""
+    from PIL import Image, ImageOps
+    from diffusers import StableDiffusionImg2ImgPipeline
+
+    source = Image.open(out / "hero.png").convert("RGB")
+    if framing == "close":
+        source = ImageOps.fit(source, (384, 672), bleed=0.16)
+    elif framing == "reverse":
+        source = ImageOps.mirror(source)
+
+    args = dict(prompt=prompt, generator=rng(seed), guidance_scale=7,
+                negative_prompt="duplicate, extra limbs, deformed, text, watermark, blurry")
+    if method == "adapter":
+        pipe.load_ip_adapter(str(ROOT / "adapter"), subfolder="models",
+                             weight_name="ip-adapter-plus_sd15.safetensors",
+                             local_files_only=True)
+        pipe.set_ip_adapter_scale(0.63)
+        result = pipe(**args, ip_adapter_image=source, width=384, height=672,
+                      num_inference_steps=20)
+    else:
+        editor = StableDiffusionImg2ImgPipeline.from_pipe(pipe)
+        result = editor(**args, image=source, strength=0.54, num_inference_steps=24)
+    image = result.images[0]
+    check_image(image)
+    image.save(out / "keyframe.png")

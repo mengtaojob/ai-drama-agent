@@ -26,7 +26,16 @@ const body = JSON.parse(readFileSync(0, "utf8"));
 if (p.revision !== body.revision) throw Error("版本已更新");
 const root = library(p);
 mkdirSync(root, { recursive: true });
-function generate({ index, mode, prompt, seed, steps }: Request) {
+function generate({
+  index,
+  mode,
+  prompt,
+  seed,
+  steps,
+  hero,
+  framing,
+  method,
+}: Request) {
   const dir = slot(p, index),
     id = randomUUID();
   mkdirSync(dir, { recursive: true });
@@ -34,6 +43,17 @@ function generate({ index, mode, prompt, seed, steps }: Request) {
   try {
     const latest = current(p, index);
     let reference;
+    function anchor(n: number | undefined, name: string) {
+      if (n === undefined || mode !== "image") return;
+      const source = current(p, n).image;
+      if (!source) throw Error("参考镜头缺少关键帧");
+      copyFileSync(
+        slot(p, n) + "/" + source.id + "/keyframe.png",
+        tmp + "/" + name + ".png",
+      );
+      return source.id;
+    }
+    const heroId = anchor(hero, "hero");
     if (mode === "i2v") {
       if (!latest.image) throw Error("请先生成当前镜头的关键帧");
       reference = latest.image.id;
@@ -44,7 +64,17 @@ function generate({ index, mode, prompt, seed, steps }: Request) {
     }
     writeFileSync(
       tmp + "/request.json",
-      JSON.stringify({ mode, prompt, seed, reference, steps }),
+      JSON.stringify({
+        mode,
+        prompt,
+        seed,
+        reference,
+        steps,
+        heroId,
+        hero,
+        framing,
+        method,
+      }),
     );
     execFileSync(".venv/bin/python", ["local/infer.py", tmp], {
       timeout: 1200000,
