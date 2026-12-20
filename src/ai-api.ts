@@ -1,5 +1,5 @@
 import { inspect, report } from "./visual-review.ts";
-import { cast, cardPath, capture } from "./cast.ts";
+import { generateViews, cast, cardPath, capture } from "./cast.ts";
 import { Router } from "express";
 import { existsSync } from "node:fs";
 import { execFile } from "node:child_process";
@@ -68,6 +68,17 @@ function overview(p: Project) {
   };
 }
 ai.get("/", (req, res) => res.json(overview(currentProject(req.params))));
+ai.post("/views", async (req, res) => {
+  currentProject(req.params);
+  if (!(await health()).adapter) throw Error("请安装 IP-Adapter Plus 权重");
+  if (running) throw Error("请等待本地推理任务结束");
+  running = true;
+  try {
+    res.json(await generateViews(req.body));
+  } finally {
+    running = false;
+  }
+});
 ai.post("/review", async (req, res) => {
   const p = currentProject(req.params);
   const spec = z

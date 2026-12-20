@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import {
   existsSync,
@@ -72,5 +74,56 @@ export function capture(p: Project, raw: unknown) {
     return info;
   } finally {
     rmSync(temp, { force: true, recursive: true });
+  }
+}
+
+export const viewsRequest = z.object({
+  portrait: z.uuid(),
+  prompt: z.string().trim().min(3).max(280),
+  seed: z.int().min(0).max(2147483645),
+  scale: z.number().min(0.1).max(1.2),
+});
+
+export async function generateViews(raw: unknown) {
+  const { portrait, prompt, seed, scale } = viewsRequest.parse(raw);
+  const role = card(portrait);
+  const job = castRoot + "/.views-" + randomUUID();
+  mkdirSync(job);
+  try {
+    copyFileSync(cardPath(portrait) + "/portrait.png", job + "/portrait.png");
+    await promisify(execFile)(
+      ".venv/bin/python",
+      ["local/views.py", job, prompt, String(seed), String(scale)],
+      { timeout: 900000 },
+    ).catch((e) => {
+      console.error(e.stderr);
+      throw Error("三视图推理未完成，请检查权重或更换提示词");
+    });
+    const records = ["front", "side", "back"].map((angle, i) => {
+      const id = randomUUID();
+      const info = {
+        id,
+        parent: role.parent,
+        name: role.name,
+        angle,
+        updated: Date.now(),
+        reference: portrait,
+        prompt,
+        seed: seed + i,
+        scale,
+        candidate: true,
+      };
+      mkdirSync(job + "/" + id);
+      renameSync(job + "/" + angle + ".png", job + "/" + id + "/portrait.png");
+      writeFileSync(
+        job + "/" + id + "/card.json",
+        JSON.stringify(info, null, 2),
+      );
+      return info;
+    });
+    for (const { id } of records) renameSync(job + "/" + id, cardPath(id));
+    return records;
+  } finally {
+    rmSync(job, { recursive: true, force: true });
   }
 }
