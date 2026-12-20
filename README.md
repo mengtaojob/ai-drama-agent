@@ -1,5 +1,7 @@
 # DramaForge · 本地 AI 短剧工作台
 
+**[M3.5 导演设置、离线模型与双片对照](local/M35.md)**
+
 **[M3 生图与动态视频使用指南](local/README.md)**
 
 在 Apple Silicon 上通过 SD 1.5 和 AnimateDiff-Lightning 生成关键帧与动态镜头。首次安装运行 `npm ci`、`npm run models:setup`，随后用 `npm run models:check` 确认状态。执行 `npm run studio` 后，在视频预览旁打开「AI 制片」生成、合成和下载。下方 M2.5 预览仍可独立使用。
