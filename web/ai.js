@@ -12,6 +12,7 @@ import {
   save,
 } from "./app.js";
 
+import { castPanel, bindCast } from "./cast.js";
 import { reviewPanel } from "./review.js";
 import { controls, readControls, settings } from "./direction.js";
 const base = () => url() + "/ai";
@@ -123,6 +124,7 @@ async function show(error = "") {
  <div class="aiTabs">${files}</div>
  ${error ? '<p class="aiError">' + esc(error) + "</p>" : ""}
  <div class="modelHealth">${status.ready ? "Apple Metal　·　SD 1.5　+　AnimateDiff Lightning　已就绪" : status.image ? "SD 1.5 已就绪，视频模型待安装" : "模型或 MPS 尚未就绪 · 请运行 npm run models:setup 并检查 models:check"}</div>
+ ${castPanel(info, status, i, d.director, base())}
  ${controls(info, status, i, d.director)}
  ${a.video ? reviewPanel(info.reviews?.[i], file(i, "sequence.png", a.video.id)) : ""}
  <div class="aiGrid">
@@ -141,6 +143,7 @@ async function show(error = "") {
  <div class="aiBottom"><b>视频 ${count} / 5</b><span class="spacer"></span>${film ? '<a href="' + film + '" download>下载全片</a><button type="button" id="watch">播放成片</button>' : ""}
  <button type="button" id="batch" class="primary">${count === 5 ? "合成 30 秒视频" : "补齐缺失镜头并合成"}</button></div></div>`,
   );
+  bindCast(info, i, base(), job, saveForm, show);
   document.querySelectorAll(".aiTab").forEach(
     (b, n) =>
       (b.onclick = async () => {

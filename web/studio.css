@@ -869,3 +869,45 @@ dialog:has(#aiPanel) {
   color: #9ee0c8;
   background: #15262a;
 }
+.castTools,
+.castCards {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.castTools input {
+  min-width: 120px;
+  flex: 1;
+  margin: 0;
+}
+.castTools select {
+  max-width: 90px;
+  margin: 0;
+}
+.castCards button {
+  padding: 5px;
+  display: grid;
+  height: auto;
+  gap: 6px;
+  justify-items: center;
+  font-size: 12px;
+  border: 1px solid var(--line);
+}
+.castCards img {
+  width: 104px;
+  aspect-ratio: 4/5;
+  object-fit: contain;
+  background: #13151b;
+  border-radius: 6px;
+}
+.castCards button[aria-pressed="true"] {
+  border-color: #c9a9ff;
+  color: #eddfff;
+  background: #483779;
+}
+#casting section {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}

@@ -15,13 +15,13 @@ try {
   const q = (name) => page.locator('[data-direct="' + name + '"]');
   const tabs = page.locator(".aiTab");
   await tabs.nth(1).click();
-  await page.locator(".direct summary").click();
+  await page.locator(".direct:not(#casting) summary").click();
   await q("hero").selectOption("0");
   await q("camera").selectOption("push");
   await q("star").selectOption("lift");
   await tabs.nth(2).click();
   await tabs.nth(1).click();
-  await page.locator(".direct summary").click();
+  await page.locator(".direct:not(#casting) summary").click();
   await expect(q("hero")).toHaveValue("0");
   await expect(q("camera")).toHaveValue("push");
   await expect(q("star")).toHaveValue("lift");
