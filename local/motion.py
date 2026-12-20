@@ -18,7 +18,7 @@ from upgrade import EIGHT
 from direction import guide, ACTIONS, sparkle
 
 
-def load_motion(base, conditioned, steps=4):
+def load_motion(base, conditioned, steps=4, pose=None):
     path = ROOT / "motion" / (EIGHT if steps == 8 else FILES[MOTION][1][0])
     adapter = MotionAdapter().half()
     adapter.load_state_dict(load_file(path), strict=True)
@@ -29,7 +29,14 @@ def load_motion(base, conditioned, steps=4):
         use_karras_sigmas=False,
     )
     cls = AnimateDiffVideoToVideoPipeline if conditioned else AnimateDiffPipeline
+    extra = {}
+    if pose:
+        from diffusers import AnimateDiffControlNetPipeline, AnimateDiffVideoToVideoControlNetPipeline
+        from pose import load_control
+        cls = AnimateDiffVideoToVideoControlNetPipeline if conditioned else AnimateDiffControlNetPipeline
+        extra["controlnet"] = load_control()
     pipe = cls(
+        **extra,
         vae=base.vae,
         tokenizer=base.tokenizer,
         text_encoder=base.text_encoder,
@@ -65,6 +72,14 @@ def video(pipe, prompt, seed, out, reference=None, steps=4, spec=None):
         args = dict(video=guide(image, count, direction.get("camera")), strength=direction.get("strength", 0.66), enforce_inference_steps=True)
     else:
         args = dict(num_frames=count)
+    if (spec or {}).get("pose"):
+        from pose import render
+        poses = [render(spec["pose"],i/(count-1),(width,height)) for i in range(count)]
+        camera = direction.get("camera") if reference else None
+        if camera and camera != "fixed":
+            poses = [guide(p,count,camera)[i] for i,p in enumerate(poses)]
+        args.update(conditioning_frames=poses, controlnet_conditioning_scale=spec.get("poseScale", .85))
+        poses[0].save(out/"pose.png")
     frames = pipe(
         prompt=prompt,
         generator=rng(seed),

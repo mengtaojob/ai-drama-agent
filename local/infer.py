@@ -31,7 +31,7 @@ def run(spec, folder):
     else:
         reference = (folder / "keyframe.png") if mode == "i2v" else None
         steps = spec.get("steps", 4)
-        pipe = load_motion(base, reference is not None, steps)
+        pipe = load_motion(base, reference is not None, steps, spec.get("pose"))
         result = choose(lambda candidate: video(pipe, prompt, candidate, folder,
                                                 reference, steps, spec),
                         seed, spec.get("retry", False))
