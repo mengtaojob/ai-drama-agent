@@ -26,7 +26,7 @@ def skeleton(action, t):
         for i,sign in [(2,-1),(5,1)]:
             x,y = pts[i]
             for j,length in [(1,.14),(2,.124)]:
-                x += sign*length*1.75*sin(angle+.08)
+                x += sign*length*1.34*sin(angle+.08)
                 y += length*cos(angle+.08)
                 pts[i+j]=(x,y)
     else:
