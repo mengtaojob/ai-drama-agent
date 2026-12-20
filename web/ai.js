@@ -12,6 +12,7 @@ import {
   save,
 } from "./app.js";
 
+import { reviewPanel } from "./review.js";
 import { controls, readControls, settings } from "./direction.js";
 const base = () => url() + "/ai";
 let selected = 0;
@@ -123,6 +124,7 @@ async function show(error = "") {
  ${error ? '<p class="aiError">' + esc(error) + "</p>" : ""}
  <div class="modelHealth">${status.ready ? "Apple Metal　·　SD 1.5　+　AnimateDiff Lightning　已就绪" : status.image ? "SD 1.5 已就绪，视频模型待安装" : "模型或 MPS 尚未就绪 · 请运行 npm run models:setup 并检查 models:check"}</div>
  ${controls(info, status, i, d.director)}
+ ${a.video ? reviewPanel(info.reviews?.[i], file(i, "sequence.png", a.video.id)) : ""}
  <div class="aiGrid">
  <div class="aiForm"><b>镜头 ${two(i + 1)} · ${esc(s.focus)}</b>
  <p>${esc(s.action)}</p>
@@ -155,6 +157,15 @@ async function show(error = "") {
     .querySelectorAll("[data-direct]")
     .forEach((el) => (el.onchange = saveForm));
   $("#aiPrompt").oninput = $("#aiSeed").oninput = saveForm;
+  if ($("#review"))
+    $("#review").onclick = () =>
+      job("Qwen 正在本机比对剧本和抽帧…", () =>
+        api(base() + "/review", {
+          index: i,
+          revision: state.p.revision,
+          video: a.video.id,
+        }),
+      );
   $("#dice").onclick = () => {
     $("#aiSeed").value = Math.floor(Math.random() * 2147483647);
     saveForm();

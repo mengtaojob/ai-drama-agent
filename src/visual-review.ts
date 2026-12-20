@@ -24,7 +24,11 @@ export async function inspect(p: Project, index: number, expected: string) {
     : "";
   const input = {
     folder: dir,
-    description: p.story.shots[index].action + "。" + video.prompt,
+    description: [
+      p.story.scene.detail,
+      p.story.shots[index].action,
+      video.prompt,
+    ].join("。"),
     portrait: ref && existsSync(ref) ? ref : undefined,
   };
   const raw = await new Promise<string>((resolve, reject) => {
