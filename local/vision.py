@@ -54,7 +54,14 @@ def review(folder, description, portrait=None):
                              [*refs,folder/"sequence.png"]])])
     connection=http.client.HTTPConnection("127.0.0.1",11434,timeout=180)
     try:
-        connection.request("POST","/api/chat",json.dumps(request),{"Content-Type":"application/json"})
+        headers={"Content-Type":"application/json"}
+        connection.request("POST","/api/show",json.dumps({"model":MODEL}),headers)
+        details=json.loads(connection.getresponse().read())
+        if (details.get("remote_host") or details.get("remote_model") or
+                not details.get("details",{}).get("parameter_size") or
+                "vision" not in details.get("capabilities",[])):
+            raise RuntimeError("需要本地视觉模型，禁止远程转发")
+        connection.request("POST","/api/chat",json.dumps(request),headers)
         response=connection.getresponse()
         if response.status!=200:
             raise RuntimeError("请确认本机 Ollama 已安装 qwen3.5:4b 并支持视觉输入")
