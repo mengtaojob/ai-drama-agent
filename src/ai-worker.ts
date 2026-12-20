@@ -10,6 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { cardPath, card } from "./cast.ts";
 import { load } from "./projects.ts";
 import { assemble, encodeFrames } from "./ai-media.ts";
 import {
@@ -35,6 +36,7 @@ function generate({
   scene,
   night,
   hero,
+  portrait,
   retry,
   direction,
   redraw,
@@ -58,7 +60,10 @@ function generate({
       );
       return source.id;
     }
-    const heroId = anchor(hero, "hero");
+    const role = portrait && mode === "image" ? card(portrait) : undefined;
+    if (role)
+      copyFileSync(cardPath(role.id) + "/portrait.png", tmp + "/hero.png");
+    const heroId = role?.id ?? anchor(hero, "hero");
     if (mode === "i2v") {
       if (!latest.image) throw Error("请先生成当前镜头的关键帧");
       reference = latest.image.id;
@@ -79,6 +84,7 @@ function generate({
         scene,
         night,
         heroId,
+        portrait: role?.id,
         hero,
         retry,
         direction,

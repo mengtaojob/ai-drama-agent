@@ -1,3 +1,4 @@
+import { cast, cardPath, capture } from "./cast.ts";
 import { Router } from "express";
 import { existsSync } from "node:fs";
 import { execFile } from "node:child_process";
@@ -57,12 +58,19 @@ const currentProject = (params: unknown) =>
 function overview(p: Project) {
   const key = reelKey(p);
   return {
+    cast: cast(),
     running,
     shots: p.story.shots.map((_, i) => current(p, i)),
     episode: existsSync(library(p) + "/" + key + "/episode.mp4") ? key : null,
   };
 }
 ai.get("/", (req, res) => res.json(overview(currentProject(req.params))));
+ai.post("/cast", (req, res) =>
+  res.json(capture(currentProject(req.params), req.body)),
+);
+ai.get("/cast/:id.png", (req, res) =>
+  res.sendFile(cardPath(req.params.id) + "/portrait.png"),
+);
 ai.post("/prompt", async (req, res) => {
   const p = currentProject(req.params);
   if (p.revision !== req.body.revision) throw Error("项目已修改，请刷新");
@@ -100,7 +108,7 @@ ai.post("/run", async (req, res) => {
     const status = await health();
     if (
       spec.mode === "image" &&
-      spec.hero !== undefined &&
+      (spec.hero !== undefined || spec.portrait) &&
       spec.method === "adapter" &&
       !status.adapter
     )

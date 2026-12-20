@@ -9,6 +9,7 @@ export const request = z.object({
   index: indexSchema,
   scene: indexSchema.optional(),
   night: z.boolean().optional(),
+  portrait: z.uuid().optional(),
   hero: indexSchema.optional(),
   retry: z.boolean().optional(),
   direction: z
