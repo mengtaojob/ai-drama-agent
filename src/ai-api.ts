@@ -1,3 +1,4 @@
+import { inspect, report } from "./visual-review.ts";
 import { cast, cardPath, capture } from "./cast.ts";
 import { Router } from "express";
 import { existsSync } from "node:fs";
@@ -60,12 +61,27 @@ function overview(p: Project) {
   const key = reelKey(p);
   return {
     cast: cast(),
+    reviews: p.story.shots.map((_, i) => report(p, i)),
     running,
     shots: p.story.shots.map((_, i) => current(p, i)),
     episode: existsSync(library(p) + "/" + key + "/episode.mp4") ? key : null,
   };
 }
 ai.get("/", (req, res) => res.json(overview(currentProject(req.params))));
+ai.post("/review", async (req, res) => {
+  const p = currentProject(req.params);
+  const spec = z
+    .object({ revision: z.int(), index: indexSchema, video: z.uuid() })
+    .parse(req.body);
+  if (spec.revision !== p.revision) throw Error("草稿已修改");
+  if (running) throw Error("请等待本地推理任务结束");
+  running = true;
+  try {
+    res.json(await inspect(p, spec.index, spec.video));
+  } finally {
+    running = false;
+  }
+});
 ai.post("/cast", (req, res) =>
   res.json(capture(currentProject(req.params), req.body)),
 );
