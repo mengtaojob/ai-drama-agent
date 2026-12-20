@@ -53,7 +53,7 @@ def measure(images):
 
 
 @torch.inference_mode()
-def video(pipe, prompt, seed, out, reference=None, steps=4):
+def video(pipe, prompt, seed, out, reference=None, steps=4, spec=None):
     count, width, height = 24, 288, 512
     if reference:
         # A constant source is the conditioning input, never the exported sequence.
@@ -73,6 +73,8 @@ def video(pipe, prompt, seed, out, reference=None, steps=4):
     ).frames[0]
     if len(frames) != count:
         raise ValueError("时序帧数不完整")
+    from continuity import apply_grade
+    frames = apply_grade(frames, out, spec or {})
     for frame in frames:
         check_image(frame)
     metrics = measure(frames)

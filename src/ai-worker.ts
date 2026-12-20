@@ -32,6 +32,8 @@ function generate({
   prompt,
   seed,
   steps,
+  scene,
+  night,
   hero,
   framing,
   method,
@@ -44,7 +46,7 @@ function generate({
     const latest = current(p, index);
     let reference;
     function anchor(n: number | undefined, name: string) {
-      if (n === undefined || mode !== "image") return;
+      if (n === undefined || (name === "hero" && mode !== "image")) return;
       const source = current(p, n).image;
       if (!source) throw Error("参考镜头缺少关键帧");
       copyFileSync(
@@ -70,6 +72,9 @@ function generate({
         seed,
         reference,
         steps,
+        sceneId: anchor(scene, "scene"),
+        scene,
+        night,
         heroId,
         hero,
         framing,

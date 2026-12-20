@@ -7,6 +7,8 @@ export const indexSchema = z.number().int().min(0).max(4);
 export const request = z.object({
   revision: z.number().int().positive(),
   index: indexSchema,
+  scene: indexSchema.optional(),
+  night: z.boolean().optional(),
   hero: indexSchema.optional(),
   framing: z.enum(["original", "close", "reverse"]).optional(),
   method: z.enum(["latent", "adapter"]).optional(),
