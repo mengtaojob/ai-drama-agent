@@ -28,14 +28,14 @@ def guide(image, count, camera):
 
 def star_position(path, t):
     if path == "discover":
-        return .28, .72 + .012*sin(t*2*pi)
+        return .80, .74 + .012*sin(t*2*pi)
     if path == "lift":
-        return .23+.11*t, .76-.18*t-.045*sin(pi*t)
+        return .81-.06*t, .78-.18*t-.045*sin(pi*t)
     if path == "drift":
-        return .7+.11*sin(2*pi*t), .55-.07*sin(3*pi*t)
+        return .22+.10*sin(2*pi*t), .61-.07*sin(3*pi*t)
     if path == "launch":
-        return .24+.14*t, .65-.6*t*t
-    return .38+.18*t, .77-.6*(2*t-t*t)
+        return .83-.18*t, .65-.6*t*t
+    return .65-.16*t, .77-.6*(2*t-t*t)
 
 
 def sparkle(image, path, t):
